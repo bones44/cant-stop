@@ -1,5 +1,5 @@
 // Keeps the scorecard working offline. Bump VERSION when you publish changes.
-const VERSION = 'cs-v5';
+const VERSION = 'cs-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

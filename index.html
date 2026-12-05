@@ -120,6 +120,8 @@ h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;le
 .stats b{display:block;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
 .res .n{margin:0 0 12px;font-size:12px;font-weight:500;color:var(--soft)}
 .res nav{justify-content:center}
+.res .clr{margin-top:10px;border:0;background:none;padding:6px 8px;font-size:12px;font-weight:500;color:var(--soft);text-decoration:underline;min-height:0}
+.res .clr.arm{color:var(--red);font-weight:700}
 .msg.over{cursor:pointer}
 .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .faces button{padding:0;border:0;background:none;aspect-ratio:1;border-radius:8px}
@@ -153,7 +155,8 @@ h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;le
   <p class="big" id="rfin">0</p>
   <div class="stats"><div><span>Best</span><b id="rbest">0</b></div><div><span>Worst</span><b id="rworst">0</b></div><div><span>Average</span><b id="ravg">0</b></div></div>
   <p class="n" id="rn"></p>
-  <nav><button id="rclose" type="button">Close</button><button id="rnew" class="pri" type="button">New game</button></nav></div>
+  <nav><button id="rclose" type="button">Close</button><button id="rnew" class="pri" type="button">New game</button></nav>
+  <button id="rclr" class="clr" type="button">Clear stats</button></div>
 </div>
 <div class="dlg" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickt">
   <div><p id="pickt">Choose a discard number</p>
@@ -213,7 +216,9 @@ function showRes(){
   const set=(id,x)=>{const e=$(id);e.textContent=fmt(x);e.className=cls(x)};
   set('rfin',t);$('rfin').classList.add('big');
   if(v.length){set('rbest',Math.max(...v));set('rworst',Math.min(...v));set('ravg',Math.round(v.reduce((a,b)=>a+b,0)/v.length))}
-  $('rn').textContent=v.length===1?'Your first recorded game on this device.':`${v.length} games recorded on this device.`;
+  else for(const id of ['rbest','rworst','ravg']){$(id).textContent='–';$(id).className='nil'}
+  $('rn').textContent=!v.length?'No games recorded on this device.':v.length===1?'Your first recorded game on this device.':`${v.length} games recorded on this device.`;
+  disarm();$('rclr').hidden=!v.length;
   $('res').classList.add('show');$('rclose').focus();
 }
 function openPick(j){
@@ -245,6 +250,15 @@ $('faces').addEventListener('click',e=>{
 $('clr').addEventListener('click',()=>{push();g.dis[pickIdx]={f:0,n:0};close();render()});
 $('pno').addEventListener('click',close);
 $('rclose').addEventListener('click',close);
+// Clear stats needs two taps, so a stray finger can't wipe them.
+let armT=0;
+function disarm(){clearTimeout(armT);armT=0;const b=$('rclr');b.textContent='Clear stats';b.classList.remove('arm')}
+$('rclr').addEventListener('click',()=>{
+  const b=$('rclr');
+  if(!armT){b.textContent='Tap again to clear all stats';b.classList.add('arm');armT=setTimeout(disarm,4000);return}
+  try{localStorage.removeItem(SKEY)}catch(e){}
+  showRes();$('rclose').focus();
+});
 $('rnew').addEventListener('click',()=>{hist=[];g=blank();close();render()});
 $('msg').addEventListener('click',()=>{if(ended())showRes()});
 $('undo').addEventListener('click',()=>{if(!hist.length)return;g=JSON.parse(hist.pop());render()});
