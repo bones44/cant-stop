@@ -1,5 +1,5 @@
 // Keeps the scorecard working offline. Bump VERSION when you publish changes.
-const VERSION = 'cs-v3';
+const VERSION = 'cs-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -10,7 +10,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   // Network first so updates show up; fall back to the saved copy when offline.
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache: always ask GitHub whether the file changed instead of reusing a stale copy.
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => {
     if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(VERSION).then(k => k.put(e.request, c)); }
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(m => m || caches.match('index.html'))));
