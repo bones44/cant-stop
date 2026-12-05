@@ -177,7 +177,7 @@ function render(){
   lastT=t;
   const m=$('msg');
   if(ended()){m.textContent=`Game over: a discard hit 8. Final score ${t}.`;m.className='msg over'}
-  else{m.textContent=g.sample?'Example game. Tap New game to start yours.':'Tap a box to fill it. Tap the last filled box to clear it.';m.className='msg'}
+  else{m.textContent=g.sample?'Example game. Tap New game to start yours.':'Tap an empty box to fill one. Tap a filled box to clear one.';m.className='msg'}
   $('undo').disabled=!hist.length;
   save();
 }
@@ -192,18 +192,20 @@ const close=()=>{$('pick').classList.remove('show');$('dlg').classList.remove('s
 
 $('pad').addEventListener('click',e=>{
   const b=e.target.closest('.bx');if(!b)return;
-  const s=+b.dataset.s,i=+b.dataset.i;push();
-  g.marks[s]=(i===g.marks[s])?i-1:i;render();
+  const s=+b.dataset.s,i=+b.dataset.i,n=g.marks[s];
+  if(i<=n){push();g.marks[s]=n-1}else if(n<10){push();g.marks[s]=n+1}else return;
+  render();
 });
 $('dis').addEventListener('click',e=>{
   const p=e.target.closest('[data-pick]');if(p){openPick(+p.dataset.pick);return}
   const b=e.target.closest('.bx');if(!b||b.disabled)return;
-  const d=g.dis[+b.dataset.d],i=+b.dataset.i;push();
-  d.n=(i===d.n)?i-1:i;render();
+  const d=g.dis[+b.dataset.d],i=+b.dataset.i;
+  if(i<=d.n){push();d.n--}else if(d.n<8){push();d.n++}else return;
+  render();
 });
 $('faces').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  push();g.dis[pickIdx].f=+b.dataset.f;close();render();
+  push();const d=g.dis[pickIdx];d.f=+b.dataset.f;if(!d.n)d.n=1;close();render();
 });
 $('clr').addEventListener('click',()=>{push();g.dis[pickIdx]={f:0,n:0};close();render()});
 $('pno').addEventListener('click',close);
