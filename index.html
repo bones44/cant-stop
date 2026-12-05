@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8102e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Can't Stop">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Can't Stop Express Scorecard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a game-night score pad, quick to tap, fun to watch fill up
+   IDEA the printed score sheet turned sideways: sum grid on the left, discards top right, running total bottom right
+   PICTURE the sheet itself, rows of solid-filling boxes: pink penalty zone, neutral 5th box, soft green scoring zone
+   COLOUR white paper, ink black, crimson for penalties and titles, green for points; crimson table behind the card on big screens
+   TYPE Archivo 900 for numbers, Archivo 500 for labels
+   LAYOUT landscape: one screen, sums fill the height, side panel 30%; portrait phone: stacked with a sticky total bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141216);--paper:light-dark(#ffffff,#1c191f);--ink:light-dark(#141216,#f3eff5);--soft:light-dark(#6b6470,#a69fab);--line:light-dark(#d6d0da,#3b3540);--red:light-dark(#c8102e,#ef4a61);--redfill:light-dark(#d81e3c,#d43550);--pen:light-dark(#fdebee,#3a1a22);--grn:light-dark(#1e8a4c,#4fcf84);--grnfill:light-dark(#3aaa64,#2f9e5c);--mint:light-dark(#e2f5e8,#16301f);--table:light-dark(#a50e27,#3d0a14);--zero:light-dark(#3b3540,#8a8290)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:700 15px Archivo,system-ui,sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--grnfill);outline-offset:2px}
+
+/* the card: landscape is the default */
+.card{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,29vw,330px);gap:clamp(8px,1.6vw,20px);height:100vh;height:100dvh;padding:8px max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));background:var(--paper)}
+.sums{display:grid;grid-template-rows:auto repeat(11,minmax(0,1fr));gap:3px}
+.row{display:grid;grid-template-columns:2em 2.3em minmax(0,1fr) 3.3em;gap:6px;align-items:stretch}
+.row.hd{font-size:12px;font-weight:700;color:var(--soft);align-items:end}
+.hz{display:grid;grid-template-columns:4fr 1fr 5fr;gap:7px;text-align:center}
+.hz span{border-bottom:2px solid currentColor;padding-bottom:1px;white-space:nowrap}
+.hz .a{color:var(--red)}.hz .c{color:var(--grn)}
+.sn{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(15px,4.4vh,28px);line-height:1}
+.pv{display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.8vh,15px);font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.bxs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.bx{border:1.5px solid var(--line);border-radius:5px;background:var(--paper);padding:0;margin:0;min-height:0;height:100%;transition:background-color .12s,border-color .12s}
+.bxs .bx:nth-child(5),.bxs .bx:nth-child(6){margin-left:4px}
+.bx.p{background:var(--pen)}
+.bx.z{border-style:dashed}
+.bx.s{background:var(--mint)}
+.bx.on{border-color:transparent}
+.bx.p.on{background:var(--redfill)}
+.bx.z.on{background:var(--zero)}
+.bx.s.on{background:var(--grnfill)}
+.bx.on{box-shadow:inset 0 -3px 0 rgb(0 0 0/.16),inset 0 2px 0 rgb(255 255 255/.22)}
+.sc{display:flex;align-items:center;justify-content:flex-end;font-weight:900;font-size:clamp(13px,3.8vh,22px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red)}.pos{color:var(--grn)}.nil{color:var(--soft)}
+
+.side{display:flex;flex-direction:column;gap:clamp(6px,1.6vh,12px);min-height:0}
+h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;letter-spacing:-.02em;color:var(--red)}
+.lbl{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 3px;display:flex;justify-content:space-between}
+.dis{display:grid;gap:4px;--dh:clamp(28px,8.6vh,48px)}
+.drow{display:grid;grid-template-columns:var(--dh) minmax(0,1fr);gap:6px;height:var(--dh);align-items:stretch}
+.die{width:var(--dh);height:var(--dh);min-width:0;min-height:0;padding:0;margin:0;border:0;background:none;border-radius:6px;-webkit-appearance:none;appearance:none;overflow:hidden}
+.die svg{display:block;width:100%;height:100%}
+.dbx{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:var(--dh);gap:3px;min-width:0}
+.dbx .bx{height:var(--dh);min-height:0;min-width:0;padding:0;-webkit-appearance:none;appearance:none}
+.dbx .bx.on{background:var(--ink)}
+.drow.full .bx.on{background:var(--redfill)}
+.dbx .bx:disabled{opacity:.35;cursor:default}
+.acts{display:flex;gap:6px}
+.acts button{flex:1;min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
+.acts button:disabled{opacity:.4;cursor:default}
+.acts .pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.msg{font-size:13px;color:var(--soft);margin:0}
+.msg.over{color:var(--ink);background:light-dark(#fff1b8,#3a3212);padding:6px 8px;border-radius:8px;font-weight:700}
+.tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:6px 12px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;transition:background-color .3s}
+.tot span{font-size:14px;font-weight:700}
+.tot b{font-weight:900;font-size:clamp(34px,13vh,72px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tot.neg{border-color:var(--red)}.tot.pos{border-color:var(--grn)}
+.tot.neg b{color:var(--red)}.tot.pos b{color:var(--grn)}
+.tot.nil b{color:var(--ink)}
+.tip{display:none}
+
+/* portrait phones: stack, total sticks to the bottom */
+@media (orientation:portrait) and (max-width:700px){
+  .card{grid-template-columns:minmax(0,1fr);height:auto;padding:12px 12px 0}
+  .sums{grid-template-rows:auto;grid-auto-rows:40px}
+  .side{display:contents}
+  .sums{order:0}
+  .side>*{order:1}
+  .side>h1{order:-2;font-size:28px}
+  .side>.tip{display:block;order:-1;margin:-4px 0 4px;font-size:13px;color:var(--soft)}
+  .dis{--dh:44px}
+  .acts button{min-height:44px}
+  .side>.tot{order:5;position:sticky;bottom:0;margin:8px -12px 0;border-radius:0;border-width:2px 0 0;background:var(--paper);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  .tot b{font-size:44px}
+  .sn{font-size:22px}.sc{font-size:18px}
+}
+/* laptops and tablets: the card sits on a crimson table */
+@media (min-width:900px) and (min-height:560px){
+  body{background:var(--table);display:grid;place-items:center;padding:24px}
+  .card{width:min(1140px,100%);height:min(calc(100dvh - 48px),760px);border-radius:18px;padding:22px 26px;box-shadow:0 14px 40px rgb(0 0 0/.3)}
+  .row.hd{font-size:13px}
+}
+
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.dlg.show{display:flex}
+.dlg>div{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px;max-width:420px;width:100%}
+.dlg p{margin:0 0 12px;font-weight:700}
+.dlg nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg nav button{min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
+.dlg nav .pri{background:var(--red);border-color:var(--red);color:#fff}
+.faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.faces button{padding:0;border:0;background:none;aspect-ratio:1;border-radius:8px}
+.faces button:disabled{opacity:.25;cursor:default}
+.faces button.cur svg rect{stroke:var(--grnfill);stroke-width:3}
+@media(prefers-reduced-motion:no-preference){.tot.bump b{animation:bump .35s ease-out}@keyframes bump{40%{transform:scale(1.12)}100%{transform:scale(1)}}}
+</style>
+</head>
+<body>
+<main class="card">
+  <section class="sums" id="pad" aria-label="Sum rows"></section>
+  <aside class="side">
+    <h1>Can't Stop Express</h1>
+    <p class="tip">Turn your phone sideways to see the whole card at once.</p>
+    <div>
+      <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
+      <div class="dis" id="dis"></div>
+    </div>
+    <div class="acts"><button id="undo" type="button">Undo</button><button id="new" class="pri" type="button">New game</button></div>
+    <p class="msg" id="msg"></p>
+    <div class="tot nil" id="totbox" aria-live="polite"><span>Total</span><b id="total">0</b></div>
+  </aside>
+</main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
+  <div><p id="dlgt">Clear this scorecard and start a new game?</p>
+  <nav><button id="no" type="button">Cancel</button><button id="yes" class="pri" type="button">Start new game</button></nav></div>
+</div>
+<div class="dlg" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickt">
+  <div><p id="pickt">Choose a discard number</p>
+  <div class="faces" id="faces"></div>
+  <nav><button id="clr" type="button">Clear this discard</button><button id="pno" type="button">Cancel</button></nav></div>
+</div>
+<script>
+{
+const SUMS=[2,3,4,5,6,7,8,9,10,11,12];
+const VAL={2:100,3:70,4:60,5:50,6:40,7:30,8:40,9:50,10:60,11:70,12:100};
+const KEY='cse-scorecard-v1';
+const PIPS={1:[[15,15]],2:[[9,9],[21,21]],3:[[9,9],[15,15],[21,21]],4:[[9,9],[21,9],[9,21],[21,21]],5:[[9,9],[21,9],[15,15],[9,21],[21,21]],6:[[9,8],[21,8],[9,15],[21,15],[9,22],[21,22]]};
+const die=f=>f?`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>${PIPS[f].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.9" fill="${f===1?'var(--red)':'var(--ink)'}"/>`).join('')}</svg>`
+  :`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 3"/><path d="M15 9v12M9 15h12" stroke="var(--soft)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const blank=()=>({marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
+const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;return g};
+let g,hist=[],lastT=null,pickIdx=-1;
+const score=s=>{const n=g.marks[s];return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
+const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
+const cls=v=>v<0?'neg':v>0?'pos':'nil';
+const ended=()=>g.dis.some(d=>d.f&&d.n>=8);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(g));if(hist.length>300)hist.shift();g.sample=false};
+const $=id=>document.getElementById(id);
+
+function render(){
+  const head=`<div class="row hd"><span></span><span class="pv">pts</span><div class="hz"><span class="a">−200</span><span>0</span><span class="c">points</span></div><span class="sc nil" style="font-size:12px">row</span></div>`;
+  $('pad').innerHTML=head+SUMS.map(s=>{
+    const n=g.marks[s],v=score(s);
+    const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s';
+      return `<button type="button" class="bx ${k}${i<n?' on':''}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${i<n?', marked':''}"></button>`}).join('');
+    return `<div class="row"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${n?fmt(v):'–'}</div></div>`}).join('');
+  $('dis').innerHTML=g.dis.map((d,j)=>{
+    const bx=Array.from({length:8},(_,i)=>`<button type="button" class="bx${i<d.n?' on':''}" data-d="${j}" data-i="${i+1}" ${d.f?'':'disabled'} aria-label="Discard ${d.f||'not chosen'}, box ${i+1}"></button>`).join('');
+    return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${d.f?'Discard number '+d.f+', change':'Choose discard number'}">${die(d.f)}</button><div class="dbx">${bx}</div></div>`}).join('');
+  const t=SUMS.reduce((a,s)=>a+score(s),0);
+  const box=$('totbox');
+  $('total').textContent=t>0?'+'+t:t<0?'−'+Math.abs(t):'0';
+  box.className='tot '+cls(t);
+  if(lastT!==null&&lastT!==t){box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump')}
+  lastT=t;
+  const m=$('msg');
+  if(ended()){m.textContent=`Game over: a discard hit 8. Final score ${t}.`;m.className='msg over'}
+  else{m.textContent=g.sample?'Example game. Tap New game to start yours.':'Tap a box to fill it. Tap the last filled box to clear it.';m.className='msg'}
+  $('undo').disabled=!hist.length;
+  save();
+}
+function openPick(j){
+  pickIdx=j;const used=g.dis.map((d,k)=>k===j?0:d.f);
+  $('faces').innerHTML=[1,2,3,4,5,6].map(f=>`<button type="button" data-f="${f}" class="${g.dis[j].f===f?'cur':''}" ${used.includes(f)?'disabled':''} aria-label="Die ${f}">${die(f)}</button>`).join('');
+  $('clr').disabled=!g.dis[j].f;
+  $('pick').classList.add('show');
+  const first=$('faces').querySelector('button:not(:disabled)');if(first)first.focus();
+}
+const close=()=>{$('pick').classList.remove('show');$('dlg').classList.remove('show')};
+
+$('pad').addEventListener('click',e=>{
+  const b=e.target.closest('.bx');if(!b)return;
+  const s=+b.dataset.s,i=+b.dataset.i;push();
+  g.marks[s]=(i===g.marks[s])?i-1:i;render();
+});
+$('dis').addEventListener('click',e=>{
+  const p=e.target.closest('[data-pick]');if(p){openPick(+p.dataset.pick);return}
+  const b=e.target.closest('.bx');if(!b||b.disabled)return;
+  const d=g.dis[+b.dataset.d],i=+b.dataset.i;push();
+  d.n=(i===d.n)?i-1:i;render();
+});
+$('faces').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  push();g.dis[pickIdx].f=+b.dataset.f;close();render();
+});
+$('clr').addEventListener('click',()=>{push();g.dis[pickIdx]={f:0,n:0};close();render()});
+$('pno').addEventListener('click',close);
+$('undo').addEventListener('click',()=>{if(!hist.length)return;g=JSON.parse(hist.pop());render()});
+$('new').addEventListener('click',()=>$('dlg').classList.add('show'));
+$('no').addEventListener('click',close);
+$('yes').addEventListener('click',()=>{hist=[];g=blank();close();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
+
+const valid=x=>x&&x.marks&&Array.isArray(x.dis)&&x.dis.length===3;
+function start(data){
+  let saved=null;
+  if(valid(data&&data.g))saved=data.g;
+  else{try{const r=JSON.parse(localStorage.getItem(KEY));if(valid(r))saved=r}catch(e){}}
+  g=saved||sample();
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>({g}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
