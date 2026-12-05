@@ -50,6 +50,9 @@ button:focus-visible{outline:3px solid var(--grnfill);outline-offset:2px}
 .bx.z.on{background:var(--zero)}
 .bx.s.on{background:var(--grnfill)}
 .bx.on{box-shadow:inset 0 -3px 0 rgb(0 0 0/.16),inset 0 2px 0 rgb(255 255 255/.22)}
+.row:not(.hd){border-radius:6px;transition:background-color .25s}
+.row.hot{background:color-mix(in srgb,var(--mint) 60%,transparent)}
+.row.hot .sn{color:var(--grn)}
 .sc{display:flex;align-items:center;justify-content:flex-end;font-weight:900;font-size:clamp(13px,3.8vh,22px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .neg{color:var(--red)}.pos{color:var(--grn)}.nil{color:var(--soft)}
 
@@ -108,6 +111,16 @@ h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;le
 .dlg nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .dlg nav button{min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
 .dlg nav .pri{background:var(--red);border-color:var(--red);color:#fff}
+.res{text-align:center}
+.res .k{margin:0;font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.res .big{margin:2px 0 10px;font-weight:900;font-size:clamp(48px,16vh,84px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.stats div{border:1.5px solid var(--line);border-radius:10px;padding:6px 4px}
+.stats span{display:block;font-size:12px;font-weight:700;color:var(--soft)}
+.stats b{display:block;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums}
+.res .n{margin:0 0 12px;font-size:12px;font-weight:500;color:var(--soft)}
+.res nav{justify-content:center}
+.msg.over{cursor:pointer}
 .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .faces button{padding:0;border:0;background:none;aspect-ratio:1;border-radius:8px}
 .faces button:disabled{opacity:.25;cursor:default}
@@ -135,6 +148,13 @@ h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;le
   <div><p id="dlgt">Clear this scorecard and start a new game?</p>
   <nav><button id="no" type="button">Cancel</button><button id="yes" class="pri" type="button">Start new game</button></nav></div>
 </div>
+<div class="dlg" id="res" role="dialog" aria-modal="true" aria-labelledby="rest">
+  <div class="res"><p class="k" id="rest">Game over · final score</p>
+  <p class="big" id="rfin">0</p>
+  <div class="stats"><div><span>Best</span><b id="rbest">0</b></div><div><span>Worst</span><b id="rworst">0</b></div><div><span>Average</span><b id="ravg">0</b></div></div>
+  <p class="n" id="rn"></p>
+  <nav><button id="rclose" type="button">Close</button><button id="rnew" class="pri" type="button">New game</button></nav></div>
+</div>
 <div class="dlg" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickt">
   <div><p id="pickt">Choose a discard number</p>
   <div class="faces" id="faces"></div>
@@ -148,9 +168,12 @@ const KEY='cse-scorecard-v1';
 const PIPS={1:[[15,15]],2:[[9,9],[21,21]],3:[[9,9],[15,15],[21,21]],4:[[9,9],[21,9],[9,21],[21,21]],5:[[9,9],[21,9],[15,15],[9,21],[21,21]],6:[[9,8],[21,8],[9,15],[21,15],[9,22],[21,22]]};
 const die=f=>f?`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>${PIPS[f].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.9" fill="${f===1?'var(--red)':'var(--ink)'}"/>`).join('')}</svg>`
   :`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 3"/><path d="M15 9v12M9 15h12" stroke="var(--soft)" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-const blank=()=>({marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
-const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;return g};
-let g,hist=[],lastT=null,pickIdx=-1;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const SKEY='cse-stats-v1';
+const loadStats=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&typeof s==='object'?s:{}}catch(e){return {}}};
+const blank=()=>({id:uid(),marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
+const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;g.id=null;return g};
+let g,hist=[],lastT=null,pickIdx=-1,wasOver=null;
 const score=s=>{const n=g.marks[s];return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
 const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
 const cls=v=>v<0?'neg':v>0?'pos':'nil';
@@ -165,7 +188,7 @@ function render(){
     const n=g.marks[s],v=score(s);
     const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s';
       return `<button type="button" class="bx ${k}${i<n?' on':''}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${i<n?', marked':''}"></button>`}).join('');
-    return `<div class="row"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${n?fmt(v):'–'}</div></div>`}).join('');
+    return `<div class="row${n>=6?' hot':''}"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${n?fmt(v):'–'}</div></div>`}).join('');
   $('dis').innerHTML=g.dis.map((d,j)=>{
     const bx=Array.from({length:8},(_,i)=>`<button type="button" class="bx${i<d.n?' on':''}" data-d="${j}" data-i="${i+1}" ${d.f?'':'disabled'} aria-label="Discard ${d.f||'not chosen'}, box ${i+1}"></button>`).join('');
     return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${d.f?'Discard number '+d.f+', change':'Choose discard number'}">${die(d.f)}</button><div class="dbx">${bx}</div></div>`}).join('');
@@ -176,10 +199,22 @@ function render(){
   if(lastT!==null&&lastT!==t){box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump')}
   lastT=t;
   const m=$('msg');
-  if(ended()){m.textContent=`Game over: a discard hit 8. Final score ${t}.`;m.className='msg over'}
+  if(ended()){m.textContent=`Game over: a discard hit 8. Final score ${t}. Tap to see your stats.`;m.className='msg over'}
   else{m.textContent=g.sample?'Example game. Tap New game to start yours.':'Tap an empty box to fill one. Tap a filled box to clear one.';m.className='msg'}
   $('undo').disabled=!hist.length;
   save();
+  const over=ended();
+  if(g.id){const st=loadStats();if(over)st[g.id]=t;else delete st[g.id];try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
+  if(over&&wasOver===false)showRes();
+  wasOver=over;
+}
+function showRes(){
+  const t=SUMS.reduce((a,s)=>a+score(s),0),v=Object.values(loadStats()).filter(Number.isFinite);
+  const set=(id,x)=>{const e=$(id);e.textContent=fmt(x);e.className=cls(x)};
+  set('rfin',t);$('rfin').classList.add('big');
+  if(v.length){set('rbest',Math.max(...v));set('rworst',Math.min(...v));set('ravg',Math.round(v.reduce((a,b)=>a+b,0)/v.length))}
+  $('rn').textContent=v.length===1?'Your first recorded game on this device.':`${v.length} games recorded on this device.`;
+  $('res').classList.add('show');$('rclose').focus();
 }
 function openPick(j){
   pickIdx=j;const used=g.dis.map((d,k)=>k===j?0:d.f);
@@ -188,7 +223,7 @@ function openPick(j){
   $('pick').classList.add('show');
   const first=$('faces').querySelector('button:not(:disabled)');if(first)first.focus();
 }
-const close=()=>{$('pick').classList.remove('show');$('dlg').classList.remove('show')};
+const close=()=>{for(const id of ['pick','dlg','res'])$(id).classList.remove('show')};
 
 $('pad').addEventListener('click',e=>{
   const b=e.target.closest('.bx');if(!b)return;
@@ -209,6 +244,9 @@ $('faces').addEventListener('click',e=>{
 });
 $('clr').addEventListener('click',()=>{push();g.dis[pickIdx]={f:0,n:0};close();render()});
 $('pno').addEventListener('click',close);
+$('rclose').addEventListener('click',close);
+$('rnew').addEventListener('click',()=>{hist=[];g=blank();close();render()});
+$('msg').addEventListener('click',()=>{if(ended())showRes()});
 $('undo').addEventListener('click',()=>{if(!hist.length)return;g=JSON.parse(hist.pop());render()});
 $('new').addEventListener('click',()=>$('dlg').classList.add('show'));
 $('no').addEventListener('click',close);
@@ -222,6 +260,7 @@ function start(data){
   if(valid(data&&data.g))saved=data.g;
   else{try{const r=JSON.parse(localStorage.getItem(KEY));if(valid(r))saved=r}catch(e){}}
   g=saved||sample();
+  if(!g.id&&!g.sample)g.id=uid();
   render();
 }
 window.claude?.hot?.snapshot?.(()=>({g}));
