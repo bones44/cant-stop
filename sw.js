@@ -1,5 +1,6 @@
-// Keeps the scorecard working offline. Bump VERSION when you publish changes.
-const VERSION = 'cs-v7';
+// Keeps the scorecard working offline. Bump VERSION when you publish changes,
+// and change the matching vN label in index.html (class="ver") to the same number.
+const VERSION = 'cs-v8';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
