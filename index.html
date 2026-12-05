@@ -57,7 +57,10 @@ button:focus-visible{outline:3px solid var(--grnfill);outline-offset:2px}
 .neg{color:var(--red)}.pos{color:var(--grn)}.nil{color:var(--soft)}
 
 .side{display:flex;flex-direction:column;gap:clamp(6px,1.6vh,12px);min-height:0}
-h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;letter-spacing:-.02em;color:var(--red)}
+h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;letter-spacing:-.02em;color:var(--red)}
+.sbtn{flex:none;width:30px;height:30px;padding:4px;margin:0 -4px 0 0;border:0;border-radius:8px;background:none;color:var(--soft);-webkit-appearance:none;appearance:none}
+.sbtn svg{display:block;width:100%;height:100%}
+.sbtn:hover{color:var(--ink)}
 .lbl{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 3px;display:flex;justify-content:space-between}
 .dis{display:grid;gap:4px;--dh:clamp(28px,8.6vh,48px)}
 .drow{display:grid;grid-template-columns:var(--dh) minmax(0,1fr);gap:6px;height:var(--dh);align-items:stretch}
@@ -134,7 +137,7 @@ h1{margin:0;font-weight:900;font-size:clamp(17px,4.6vh,30px);line-height:1.05;le
 <main class="card">
   <section class="sums" id="pad" aria-label="Sum rows"></section>
   <aside class="side">
-    <h1>Can't Stop Express</h1>
+    <h1><span>Can't Stop Express</span><button id="stats" class="sbtn" type="button" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6M3 21h18"/></svg></button></h1>
     <p class="tip">Turn your phone sideways to see the whole card at once.</p>
     <div>
       <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
@@ -212,6 +215,9 @@ function render(){
   wasOver=over;
 }
 function showRes(){
+  const over=ended();
+  $('rest').textContent=over?'Game over · final score':'Your stats';
+  $('rfin').hidden=!over;$('rnew').hidden=!over;
   const t=SUMS.reduce((a,s)=>a+score(s),0),v=Object.values(loadStats()).filter(Number.isFinite);
   const set=(id,x)=>{const e=$(id);e.textContent=fmt(x);e.className=cls(x)};
   set('rfin',t);$('rfin').classList.add('big');
@@ -261,6 +267,7 @@ $('rclr').addEventListener('click',()=>{
 });
 $('rnew').addEventListener('click',()=>{hist=[];g=blank();close();render()});
 $('msg').addEventListener('click',()=>{if(ended())showRes()});
+$('stats').addEventListener('click',showRes);
 $('undo').addEventListener('click',()=>{if(!hist.length)return;g=JSON.parse(hist.pop());render()});
 $('new').addEventListener('click',()=>$('dlg').classList.add('show'));
 $('no').addEventListener('click',close);
