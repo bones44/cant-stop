@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Can't Stop Express Scorecard</title>
+<meta name="claude:search" content="A one-player score sheet for a dice game where you mark pair sums and discards. Tap boxes to fill rows, track three discard numbers, and watch the running total. Five on-screen dice roll with a double-tap and can be dragged to reorder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -75,8 +76,12 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .acts button{flex:1;min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
 .acts button:disabled{opacity:.4;cursor:default}
 .acts .pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.msg{font-size:13px;color:var(--soft);margin:0}
-.msg.over{color:var(--ink);background:light-dark(#fff1b8,#3a3212);padding:6px 8px;border-radius:8px;font-weight:700}
+/* rolling dice: double-tap the tray to roll, drag a die sideways to reorder */
+.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.rd{position:relative;justify-self:center;width:min(100%,clamp(30px,11vh,60px));aspect-ratio:1;padding:0;margin:0;border:0;background:none;border-radius:8px;-webkit-appearance:none;appearance:none;transition:transform .16s ease-out;cursor:grab;touch-action:none}
+.rd svg{display:block;width:100%;height:100%;pointer-events:none}
+.rd.drag{transition:none;z-index:2;scale:1.1;cursor:grabbing;filter:drop-shadow(0 4px 6px rgb(0 0 0/.3))}
+@media(prefers-reduced-motion:no-preference){.dice.rolling .rd svg{animation:tumble .11s linear infinite alternate}@keyframes tumble{from{transform:rotate(-14deg) scale(.94)}to{transform:rotate(14deg) scale(1.04)}}}
 .tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:6px 12px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;transition:background-color .3s}
 .tot span{font-size:14px;font-weight:700}
 .ver{display:block;font-size:10px;font-weight:500;color:var(--soft);opacity:.7;margin-top:2px}
@@ -126,7 +131,6 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .res nav{justify-content:center}
 .res .clr{margin-top:10px;border:0;background:none;padding:6px 8px;font-size:12px;font-weight:500;color:var(--soft);text-decoration:underline;min-height:0}
 .res .clr.arm{color:var(--red);font-weight:700}
-.msg.over{cursor:pointer}
 .faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .faces button{padding:0;border:0;background:none;aspect-ratio:1;border-radius:8px}
 .faces button:disabled{opacity:.25;cursor:default}
@@ -145,8 +149,11 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <div class="dis" id="dis"></div>
     </div>
     <div class="acts"><button id="undo" type="button">Undo</button><button id="new" class="pri" type="button">New game</button></div>
-    <p class="msg" id="msg"></p>
-    <div class="tot nil" id="totbox" aria-live="polite"><span>Total<small class="ver">v8</small></span><b id="total">0</b></div>
+    <div>
+      <p class="lbl"><span>Dice</span><span>Double-tap to roll · drag to reorder</span></p>
+      <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
+    </div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span>Total<small class="ver">v9</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -205,9 +212,6 @@ function render(){
   box.className='tot '+cls(t);
   if(lastT!==null&&lastT!==t){box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump')}
   lastT=t;
-  const m=$('msg');
-  if(ended()){m.textContent=`Game over: a discard hit 8. Final score ${t}. Tap to see your stats.`;m.className='msg over'}
-  else{m.textContent=g.sample?'Example game. Tap New game to start yours.':'Tap an empty box to fill one. Tap a filled box to clear one.';m.className='msg'}
   $('undo').disabled=!hist.length;
   save();
   const over=ended();
@@ -266,15 +270,75 @@ $('rclr').addEventListener('click',()=>{
   try{localStorage.removeItem(SKEY)}catch(e){}
   showRes();$('rclose').focus();
 });
-$('rnew').addEventListener('click',()=>{hist=[];g=blank();close();render()});
-$('msg').addEventListener('click',()=>{if(ended())showRes()});
+$('rnew').addEventListener('click',()=>{hist=[];g=blank();clearDice();close();render()});
 $('stats').addEventListener('click',showRes);
 $('undo').addEventListener('click',()=>{if(!hist.length)return;g=JSON.parse(hist.pop());render()});
 $('new').addEventListener('click',()=>$('dlg').classList.add('show'));
 $('no').addEventListener('click',close);
-$('yes').addEventListener('click',()=>{hist=[];g=blank();close();render()});
+$('yes').addEventListener('click',()=>{hist=[];g=blank();clearDice();close();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
+
+// ---- Dice: kept apart from the scorecard, so rolling and reordering never fill the Undo list ----
+const DKEY='cse-dice-v1',tray=$('dice');
+const blankDie=`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
+let dice=[0,0,0,0,0],rolling=0;
+try{const d=JSON.parse(localStorage.getItem(DKEY));if(Array.isArray(d)&&d.length===5&&d.every(f=>f>=0&&f<=6))dice=d}catch(e){}
+const saveDice=()=>{try{localStorage.setItem(DKEY,JSON.stringify(dice))}catch(e){}};
+const dieBtn=f=>`<button type="button" class="rd" data-f="${f}" aria-label="${f?'Die showing '+f:'Die, not rolled yet'}">${f?die(f):blankDie}</button>`;
+function drawDice(faces=dice){const k=[...tray.children].indexOf(document.activeElement);tray.innerHTML=faces.map(dieBtn).join('');if(k>=0)tray.children[k].focus()}
+function clearDice(){if(rolling){clearInterval(rolling);rolling=0;tray.classList.remove('rolling')}dice=[0,0,0,0,0];saveDice();drawDice()}
+const rnd=()=>1+Math.floor(Math.random()*6);
+function roll(){
+  if(rolling)return;
+  const fin=dice.map(rnd);
+  navigator.vibrate?.(12);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){dice=fin;saveDice();drawDice();return}
+  let n=0;tray.classList.add('rolling');
+  rolling=setInterval(()=>{
+    if(++n<8){drawDice(dice.map(rnd));return}
+    clearInterval(rolling);rolling=0;tray.classList.remove('rolling');dice=fin;saveDice();drawDice();
+  },55);
+}
+const readOrder=()=>{dice=[...tray.children].map(c=>+c.dataset.f);saveDice()};
+// Slide a die from where it was to where it now is, so a swap looks like a move.
+function slide(el,move){const a=el.getBoundingClientRect().left;move();const b=el.getBoundingClientRect().left;el.style.transition='none';el.style.transform=`translateX(${a-b}px)`;void el.offsetWidth;el.style.transition='';el.style.transform=''}
+let drag=null,lastTap=0,lastX=0;
+tray.addEventListener('pointerdown',e=>{
+  if(e.button>0||rolling||drag)return;
+  const el=e.target.closest('.rd'),c=tray.children;
+  drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,base:e.clientX,el,moved:false,pitch:c[1].offsetLeft-c[0].offsetLeft};
+  try{tray.setPointerCapture(e.pointerId)}catch(err){}
+});
+tray.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id||!drag.el)return;
+  if(!drag.moved){if(Math.abs(e.clientX-drag.x0)<8)return;drag.moved=true;drag.el.classList.add('drag')}
+  const el=drag.el,c=[...tray.children],i=c.indexOf(el),p=drag.pitch;
+  let dx=e.clientX-drag.base;
+  if(dx>p/2&&i<4){slide(c[i+1],()=>tray.insertBefore(c[i+1],el));drag.base+=p;dx-=p}
+  else if(dx<-p/2&&i>0){slide(c[i-1],()=>tray.insertBefore(el,c[i-1]));drag.base-=p;dx+=p}
+  const j=[...tray.children].indexOf(el);
+  if(j===0)dx=Math.max(dx,-p*.25);if(j===4)dx=Math.min(dx,p*.25);
+  el.style.transform=`translateX(${dx}px)`;
+});
+function endDrag(e,cancel){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(d.moved){d.el.classList.remove('drag');d.el.style.transform='';readOrder();lastTap=0;return}
+  if(cancel)return;
+  // Two quick taps in about the same spot roll all five dice.
+  if(e.timeStamp-lastTap<380&&Math.abs(e.clientX-lastX)<50){lastTap=0;roll()}else{lastTap=e.timeStamp;lastX=e.clientX}
+}
+tray.addEventListener('pointerup',e=>endDrag(e,false));
+tray.addEventListener('pointercancel',e=>endDrag(e,true));
+tray.addEventListener('keydown',e=>{
+  const el=e.target.closest('.rd');if(!el)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();roll();return}
+  const c=[...tray.children],i=c.indexOf(el);
+  if(e.key==='ArrowRight'&&i<4){e.preventDefault();slide(c[i+1],()=>tray.insertBefore(c[i+1],el));readOrder();el.focus()}
+  if(e.key==='ArrowLeft'&&i>0){e.preventDefault();slide(c[i-1],()=>tray.insertBefore(el,c[i-1]));readOrder();el.focus()}
+});
+drawDice();
 
 const valid=x=>x&&x.marks&&Array.isArray(x.dis)&&x.dis.length===3;
 function start(data){
