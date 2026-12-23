@@ -77,15 +77,15 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .acts button:disabled{opacity:.4;cursor:default}
 .acts .pri{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 /* rolling dice: double-tap the tray to roll, drag a die sideways to reorder */
-.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:2px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
-.rd{position:relative;justify-self:center;width:min(100%,clamp(30px,11vh,60px));aspect-ratio:1;padding:0;margin:0;border:0;background:none;border-radius:8px;-webkit-appearance:none;appearance:none;transition:transform .16s ease-out;cursor:grab;touch-action:none}
+.dice{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.rd{position:relative;justify-self:center;width:min(100%,clamp(32px,14vh,72px));aspect-ratio:1;padding:0;margin:0;border:0;background:none;border-radius:8px;-webkit-appearance:none;appearance:none;transition:transform .16s ease-out;cursor:grab;touch-action:none}
 .rd svg{display:block;width:100%;height:100%;pointer-events:none}
 .rd.drag{transition:none;z-index:2;scale:1.1;cursor:grabbing;filter:drop-shadow(0 4px 6px rgb(0 0 0/.3))}
 @media(prefers-reduced-motion:no-preference){.dice.rolling .rd svg{animation:tumble .11s linear infinite alternate}@keyframes tumble{from{transform:rotate(-14deg) scale(.94)}to{transform:rotate(14deg) scale(1.04)}}}
-.tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:6px 12px 8px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;transition:background-color .3s}
+.tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:4px 12px 5px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;transition:background-color .3s}
 .tot span{font-size:14px;font-weight:700}
 .ver{display:block;font-size:10px;font-weight:500;color:var(--soft);opacity:.7;margin-top:2px}
-.tot b{font-weight:900;font-size:clamp(34px,13vh,72px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tot b{font-weight:900;font-size:clamp(28px,9vh,56px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .tot.neg{border-color:var(--red)}.tot.pos{border-color:var(--grn)}
 .tot.neg b{color:var(--red)}.tot.pos b{color:var(--grn)}
 .tot.nil b{color:var(--ink)}
