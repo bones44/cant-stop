@@ -177,12 +177,12 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
       <div class="dis" id="dis"></div>
     </div>
-    <div class="acts"><button id="undo" type="button">Undo</button><button id="new" class="pri" type="button">New game</button></div>
+    <div class="acts"><button id="undo" class="blk" type="button">Done</button><button id="new" class="pri" type="button">New game</button></div>
     <div>
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v10</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v11</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -235,19 +235,19 @@ const SKEY='cse-stats-v1';
 const loadStats=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&typeof s==='object'?s:{}}catch(e){return {}}};
 const blank=()=>({id:uid(),marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
 const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;g.id=null;return g};
-let g,hist=[],lastT=null,pickIdx=-1,wasOver=null,PM={};
+let g,lastT=null,pickIdx=-1,wasOver=null,PM={};
 const score=s=>{const n=g.marks[s]+(PM[s]||0);return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
 const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
 const cls=v=>v<0?'neg':v>0?'pos':'nil';
 const ended=()=>g.dis.some(d=>d.f&&d.n>=8);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}};
-const push=()=>{hist.push(JSON.stringify(g));if(hist.length>300)hist.shift();g.sample=false};
 const $=id=>document.getElementById(id);
 
-// ---- Turns in a shared game ----
+// ---- Turns ----
 // This turn's taps wait in g.seq ({s} a sum mark, {j} a discard mark, {j,f} choosing slot j's number) and show
 // lighter until Done. Done adds them to the card for good, so earlier turns can't be changed.
-// g.tn is the roll this turn belongs to and g.tf its five dice (none for table dice).
+// g.tn is the roll this turn belongs to and g.tf its five dice (none for table dice or dice rolled by hand).
+// On your own, g.sd means Done is tapped; the next roll or tap starts a new turn.
 const T=()=>g.seq||(g.seq=[]);
 const isD=e=>e.s===undefined;
 function pend(){const pm={},pd=[0,0,0],pf=[0,0,0];for(const e of T()){if(!isD(e))pm[e.s]=(pm[e.s]||0)+1;else{pd[e.j]++;if(e.f)pf[e.j]=e.f}}return {pm,pd,pf}}
@@ -296,11 +296,13 @@ function commitTurn(){
   for(const e of T()){if(!isD(e))g.marks[e.s]=Math.min(10,g.marks[e.s]+1);else{const d=g.dis[e.j];if(e.f)d.f=e.f;d.n=Math.min(8,d.n+1)}}
   g.seq=[];
 }
+// A tap after Done on your own starts the next turn, checked against the dice only if they were rolled for it.
+function newTurn(){if(!mp&&g.sd){g.sd=false;g.last=null;g.tf=null}g.sample=false}
 function dropLast(pred){const q=T();for(let k=q.length-1;k>=0;k--)if(pred(q[k])){q.splice(k,1);return}}
 
 function render(){
   const {pm,pd,pf}=pend();PM=pm;
-  const info=mp&&T().length?judge(T(),g.tf):{bad:new Set()};
+  const info=T().length?judge(T(),g.tf):{bad:new Set()};
   const bs={},bd=[0,0,0];
   T().forEach((e,i)=>{if(info.bad.has(i)){if(isD(e))bd[e.j]++;else bs[e.s]=(bs[e.s]||0)+1}});
   // Box classes: committed marks 'on'; this turn's 'on pd'; the last ones that don't fit also 'bad'.
@@ -322,7 +324,6 @@ function render(){
   if(lastT!==null&&lastT!==t){box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump')}
   lastT=t;
   $('tlbl').textContent=ended()?'Final':'Total';
-  if(!mp)$('undo').disabled=!hist.length;
   save();
   const over=ended();
   if(g.id){const st=loadStats();if(over)st[g.id]=t;else delete st[g.id];try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
@@ -355,38 +356,29 @@ const close=()=>{for(const id of ['pick','dlg','res','mpd','wd','nt'])$(id).clas
 $('pad').addEventListener('click',e=>{
   const b=e.target.closest('.bx');if(!b)return;
   const s=+b.dataset.s,i=+b.dataset.i,n=g.marks[s];
-  if(mp){
-    // Shared game: tap past this turn's marks to add one, tap this turn's last mark to take it back.
-    if(!turnOn())return;
-    const p=pend().pm[s]||0;
-    if(i<=n)return;
-    if(i<=n+p)dropLast(x=>x.s===s);else if(n+p<10)T().push({s});else return;
-    render();return;
-  }
-  if(i<=n){push();g.marks[s]=n-1}else if(n<10){push();g.marks[s]=n+1}else return;
+  // Tap past this turn's marks to add one, tap this turn's last mark to take it back.
+  if(!playOn())return;
+  const p=pend().pm[s]||0;
+  if(i<=n)return;
+  if(i<=n+p)dropLast(x=>x.s===s);else if(n+p<10){newTurn();T().push({s})}else return;
   render();
 });
 $('dis').addEventListener('click',e=>{
   const p=e.target.closest('[data-pick]');
-  if(p){const j=+p.dataset.pick;if(mp&&(!turnOn()||g.dis[j].n>0))return;openPick(j);return}
+  if(p){const j=+p.dataset.pick;if(!playOn()||g.dis[j].n>0)return;openPick(j);return}
   const b=e.target.closest('.bx');if(!b||b.disabled)return;
   const d=g.dis[+b.dataset.d],i=+b.dataset.i;
-  if(mp){
-    if(!turnOn())return;
-    const j=+b.dataset.d,{pd,pf}=pend(),q=pd[j];
-    if(!(d.f||pf[j])||i<=d.n)return;
-    if(i<=d.n+q)dropLast(x=>isD(x)&&x.j===j);else if(d.n+q<8)T().push({j});else return;
-    render();return;
-  }
-  if(i<=d.n){push();d.n--}else if(d.n<8){push();d.n++}else return;
+  if(!playOn())return;
+  const j=+b.dataset.d,{pd,pf}=pend(),q=pd[j];
+  if(!(d.f||pf[j])||i<=d.n)return;
+  if(i<=d.n+q)dropLast(x=>isD(x)&&x.j===j);else if(d.n+q<8){newTurn();T().push({j})}else return;
   render();
 });
 $('faces').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(mp){g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));T().push({j:pickIdx,f:+b.dataset.f});close();render();return}
-  push();const d=g.dis[pickIdx];d.f=+b.dataset.f;if(!d.n)d.n=1;close();render();
+  newTurn();g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));T().push({j:pickIdx,f:+b.dataset.f});close();render();
 });
-$('clr').addEventListener('click',()=>{if(mp){g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));close();render();return}push();g.dis[pickIdx]={f:0,n:0};close();render()});
+$('clr').addEventListener('click',()=>{g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));close();render()});
 $('pno').addEventListener('click',close);
 $('rclose').addEventListener('click',close);
 // Clear stats needs two taps, so a stray finger can't wipe them.
@@ -398,10 +390,10 @@ $('rclr').addEventListener('click',()=>{
   try{localStorage.removeItem(SKEY)}catch(e){}
   showRes();$('rclose').focus();
 });
-$('rnew').addEventListener('click',()=>{hist=[];g=blank();clearDice();close();render()});
+$('rnew').addEventListener('click',()=>{g=blank();clearDice();close();render()});
 $('stats').addEventListener('click',showRes);
-// In a shared game this button is Done; on your own it is Undo.
-$('undo').addEventListener('click',()=>{if(mp){mpAct();return}if(!hist.length)return;g=JSON.parse(hist.pop());render()});
+// The Done button, on your own or in a shared game.
+$('undo').addEventListener('click',()=>{if(mp)mpAct();else soloAct()});
 $('new').addEventListener('click',()=>{
   if(mp&&!amHost())return;
   const o=mp&&gameOver();
@@ -410,11 +402,11 @@ $('new').addEventListener('click',()=>{
   $('dlg').classList.add('show');
 });
 $('no').addEventListener('click',close);
-$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,t:ts()});return}hist=[];g=blank();clearDice();close();render()});
+$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,t:ts()});return}g=blank();clearDice();close();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
 
-// ---- Dice: kept apart from the scorecard, so rolling and reordering never fill the Undo list ----
+// ---- Dice: kept apart from the scorecard; only a roll's faces are kept with the turn ----
 const DKEY='cse-dice-v1',tray=$('dice');
 const blankDie=`<svg viewBox="0 0 30 30" aria-hidden="true"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
 let dice=[0,0,0,0,0],rolling=0;
@@ -439,7 +431,11 @@ function rollTo(fin){
 // Double-tap or Enter on the dice: rolls on your own; in a shared game only the host rolls.
 function roll(){
   if(rolling)return;
-  if(!mp){rollTo(dice.map(rnd));return}
+  if(!mp){
+    // On your own a roll starts the next turn, so finish this one first.
+    if(T().length){const b=$('undo');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}
+    const f=dice.map(rnd);g.sd=false;g.last=null;g.tf=f;save();rollTo(f);drawAct();return;
+  }
   if(!amHost()||!room)return;
   if(canRoll())hostRoll();
   else{const b=$('undo');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}
@@ -509,6 +505,7 @@ const spect=()=>!!mp&&!amHost()&&myG!==G();
 const myDone=()=>!!room&&(amHost()?(room.hd|0):(me.d|0))===curN();
 // Can this phone mark boxes right now? Only during a roll, before Done, while still playing.
 const turnOn=()=>!!mp&&!!room&&!spect()&&curN()>0&&!ended()&&!myDone();
+const playOn=()=>mp?turnOn():!ended();
 const gameOver=()=>!!room&&curN()>0&&!!room.hf&&others().every(x=>x.fin);
 const saveR=()=>{try{localStorage.setItem(RKEY,JSON.stringify({code:mp.code,role:mp.role,seenG,myG}))}catch(e){}};
 const hostDone=()=>!!room&&(!!room.hf||(room.hd|0)===curN());
@@ -585,7 +582,7 @@ function onRoom(v){
   const n=v.n|0,tag=mp.code+':'+n,gg=v.g||1;
   // A new game at the table (or joining one): start an empty board. Joining after the first roll sits out until the next game.
   if(seenG!==gg){
-    seenG=gg;myG=amHost()||n===0?gg:0;hist=[];g=blank();g.tn=null;
+    seenG=gg;myG=amHost()||n===0?gg:0;g=blank();g.tn=null;
     me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false});
     saveR();render();
   }
@@ -608,7 +605,7 @@ setInterval(()=>{if(room)onRoom(room)},60000);
 function mpEnd(msg){
   for(const u of subs)u();subs=[];
   if(fb&&mp){fb.D.onDisconnect(amHost()?rref('hon'):rref('players/'+fb.uid)).cancel().catch(()=>{})}
-  mp=null;room=null;lastN=null;online=false;g.seq=[];g.last=null;
+  mp=null;room=null;lastN=null;online=false;g.seq=[];g.last=null;g.sd=false;g.tf=null;
   try{localStorage.removeItem(RKEY)}catch(e){}
   if(!$('mpd').classList.contains('show'))close();
   drawShared();render();
@@ -656,6 +653,12 @@ function undoDone(){
   if(g.last&&g.last.n===curN()){const b=JSON.parse(g.last.m);g.marks=b.marks;g.dis=b.dis;g.seq=g.last.seq}
   g.last=null;render();
 }
+// On your own: Done ends the turn; tapping Done ✓ before the next roll or tap takes it back.
+function soloAct(){
+  if(ended())return;
+  if(g.sd){g.sd=false;undoDone();return}
+  if(tryDone()){g.sd=true;save();drawAct()}
+}
 function mpAct(){
   if(!room)return;
   const n=curN();
@@ -674,7 +677,7 @@ function mpAct(){
 function drawAct(){
   const b=$('undo');b.disabled=false;
   const set=(t,c,off)=>{b.textContent=t;b.className=c;b.disabled=!!off};
-  if(!mp)return set('Undo','',!hist.length);
+  if(!mp)return ended()?set('Game Over','over',1):g.sd?set('Done ✓','go'):set('Done','blk');
   if(!room)return set(online||!fb?'Joining…':'Offline','blk',1);
   const n=curN();
   if(spect())return set('Next game','fin',1);
