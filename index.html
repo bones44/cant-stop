@@ -682,8 +682,8 @@ function drawAct(){
   const n=curN();
   if(spect())return set('Next game','fin',1);
   if(gameOver())return set('Game Over','over',1);
-  // Everyone sees how many are done this roll, the host and finished players included.
-  const t=tally(),c=` ${t.done}/${t.all}`;
+  // Everyone sees how many are done this roll, the host and finished players included, once anyone is.
+  const t=tally(),c=t.done?` ${t.done}/${t.all}`:'';
   if(amHost()){
     if(t.done===t.all)set('Roll!','go');
     else if(hostDone())set('Waiting'+c,'wait');
