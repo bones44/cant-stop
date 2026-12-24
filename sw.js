@@ -10,6 +10,9 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // Only the app's own files, its fonts and the Firebase library are kept for offline use; live game traffic is left alone.
+  const h = new URL(e.request.url).hostname;
+  if (h !== location.hostname && h !== 'www.gstatic.com' && h !== 'fonts.googleapis.com' && h !== 'fonts.gstatic.com') return;
   // Network first so updates show up; fall back to the saved copy when offline.
   // no-cache: always ask GitHub whether the file changed instead of reusing a stale copy.
   e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => {
