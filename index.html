@@ -22,7 +22,7 @@
    COLOUR white paper, ink black, crimson for penalties and titles, green for points; crimson table behind the card on big screens
    TYPE Archivo 900 for numbers, Archivo 500 for labels
    LAYOUT landscape: one screen, sums fill the height, side panel 30%; portrait phone: stacked with a sticky total bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141216);--paper:light-dark(#ffffff,#1c191f);--ink:light-dark(#141216,#f3eff5);--soft:light-dark(#6b6470,#a69fab);--line:light-dark(#d6d0da,#3b3540);--red:light-dark(#c8102e,#ef4a61);--redfill:light-dark(#d81e3c,#d43550);--pen:light-dark(#fdebee,#3a1a22);--grn:light-dark(#1e8a4c,#4fcf84);--grnfill:light-dark(#3aaa64,#2f9e5c);--mint:light-dark(#e2f5e8,#16301f);--table:light-dark(#a50e27,#3d0a14);--zero:light-dark(#3b3540,#8a8290)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141216);--paper:light-dark(#ffffff,#1c191f);--ink:light-dark(#141216,#f3eff5);--soft:light-dark(#6b6470,#a69fab);--line:light-dark(#d6d0da,#3b3540);--red:light-dark(#c8102e,#ef4a61);--redfill:light-dark(#d81e3c,#d43550);--pen:light-dark(#fdebee,#3a1a22);--grn:light-dark(#1e8a4c,#4fcf84);--grnfill:light-dark(#3aaa64,#2f9e5c);--mint:light-dark(#e2f5e8,#16301f);--table:light-dark(#a50e27,#3d0a14);--zero:light-dark(#3b3540,#8a8290);--amb:light-dark(#f2b01e,#d8960f);--amb2:light-dark(#fbe1a0,#5e4511);--ambl:light-dark(#b07d00,#f2b01e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -78,7 +78,17 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .acts .pri,.acts .blk{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .acts .go{background:var(--grnfill);border-color:var(--grnfill);color:#fff}
 .acts .wait{background:var(--redfill);border-color:var(--redfill);color:#fff}
-.acts .go:disabled{opacity:1}
+.acts .go:disabled,.acts .fin:disabled,.acts .over:disabled{opacity:1}
+.acts .fin{background:light-dark(#5f5866,#5a535f);border-color:transparent;color:#fff}
+.acts .over{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* this turn's marks: lighter until Done; amber stripes when they don't fit the dice */
+.bx.p.on.pd{background:color-mix(in srgb,var(--redfill) 62%,var(--paper))}
+.bx.z.on.pd{background:color-mix(in srgb,var(--zero) 62%,var(--paper))}
+.bx.s.on.pd{background:color-mix(in srgb,var(--grnfill) 62%,var(--paper))}
+.dbx .bx.on.pd{background:color-mix(in srgb,var(--ink) 55%,var(--paper))}
+.bx.on.pd.bad{background:repeating-linear-gradient(135deg,var(--amb) 0 4px,var(--amb2) 4px 8px);border:1.5px solid var(--ambl);box-shadow:none}
+@media(prefers-reduced-motion:no-preference){.bx.bad.pulse{position:relative;z-index:2;animation:pulse .42s ease-in-out 2}@keyframes pulse{50%{transform:scale(1.35)}}}
+@media(prefers-reduced-motion:reduce){.bx.bad.pulse{outline:3px solid var(--ambl);outline-offset:1px}}
 .hb{display:flex;gap:2px;margin-right:-4px}.hb .sbtn{margin:0}
 .fold{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 0;margin:-2px 0;border:0;background:none;font:inherit;color:inherit;min-height:0}
 .fold svg{width:12px;height:12px;transition:transform .15s}
@@ -100,8 +110,9 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .rd svg{display:block;width:100%;height:100%;pointer-events:none}
 .rd.drag{transition:none;z-index:2;scale:1.1;cursor:grabbing;filter:drop-shadow(0 4px 6px rgb(0 0 0/.3))}
 @media(prefers-reduced-motion:no-preference){.dice.rolling .rd svg{animation:tumble .11s linear infinite alternate}@keyframes tumble{from{transform:rotate(-14deg) scale(.94)}to{transform:rotate(14deg) scale(1.04)}}}
-.tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:4px 12px 5px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;transition:background-color .3s}
+.tot{margin-top:auto;border:2px solid var(--ink);border-radius:12px;padding:4px 12px 5px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:background-color .3s}
 .tot span{font-size:14px;font-weight:700}
+.tot>span{line-height:1.1}
 .ver{display:block;font-size:10px;font-weight:500;color:var(--soft);opacity:.7;margin-top:2px}
 .tot b{font-weight:900;font-size:clamp(28px,9vh,56px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .tot.neg{border-color:var(--red)}.tot.pos{border-color:var(--grn)}
@@ -171,7 +182,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span>Total<small class="ver">v9</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v10</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -224,8 +235,8 @@ const SKEY='cse-stats-v1';
 const loadStats=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&typeof s==='object'?s:{}}catch(e){return {}}};
 const blank=()=>({id:uid(),marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
 const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;g.id=null;return g};
-let g,hist=[],lastT=null,pickIdx=-1,wasOver=null;
-const score=s=>{const n=g.marks[s];return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
+let g,hist=[],lastT=null,pickIdx=-1,wasOver=null,PM={};
+const score=s=>{const n=g.marks[s]+(PM[s]||0);return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
 const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
 const cls=v=>v<0?'neg':v>0?'pos':'nil';
 const ended=()=>g.dis.some(d=>d.f&&d.n>=8);
@@ -233,22 +244,84 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(g));if(hist.length>300)hist.shift();g.sample=false};
 const $=id=>document.getElementById(id);
 
+// ---- Turns in a shared game ----
+// This turn's taps wait in g.seq ({s} a sum mark, {j} a discard mark, {j,f} choosing slot j's number) and show
+// lighter until Done. Done adds them to the card for good, so earlier turns can't be changed.
+// g.tn is the roll this turn belongs to and g.tf its five dice (none for table dice).
+const T=()=>g.seq||(g.seq=[]);
+const isD=e=>e.s===undefined;
+function pend(){const pm={},pd=[0,0,0],pf=[0,0,0];for(const e of T()){if(!isD(e))pm[e.s]=(pm[e.s]||0)+1;else{pd[e.j]++;if(e.f)pf[e.j]=e.f}}return {pm,pd,pf}}
+const sub=(x,y,exact)=>{if(exact&&x.length!==y.length)return false;const c={};for(const v of y)c[v]=(c[v]||0)+1;for(const v of x){if(!c[v])return false;c[v]--}return true};
+const PAIRS=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+// Can these taps be made from these dice? A turn sets one die aside as the discard and marks it, then marks the
+// sums of the other four as two pairs. With all three discard numbers chosen you must set aside one of them if any
+// is showing; if none is, any die goes aside unmarked. Taps are judged in the order made, so the one that breaks
+// the turn is the one flagged. complete: the taps are exactly one whole turn.
+function judge(seq,faces){
+  const setF=g.dis.map(d=>d.f).filter(Boolean);
+  const evs=seq.map(e=>isD(e)?{d:e.f||g.dis[e.j].f}:{s:e.s});
+  let arr=null;
+  if(Array.isArray(faces)&&faces.length===5&&faces.every(f=>f>=1&&f<=6)){
+    arr=[];
+    for(let k=0;k<5;k++){
+      const rest=faces.filter((_,i)=>i!==k),D=faces[k];
+      let dq;
+      if(setF.length<3)dq=[D];
+      else if(setF.some(f=>faces.includes(f))){if(!setF.includes(D))continue;dq=[D]}
+      else dq=[];
+      for(const [a,b,c,d] of PAIRS){
+        const cnt={},sq=[];
+        for(const x of [rest[a]+rest[b],rest[c]+rest[d]])cnt[x]=(cnt[x]||0)+1;
+        // A row already full takes no more marks.
+        for(const x in cnt)for(let i=0;i<Math.min(cnt[x],10-g.marks[x]);i++)sq.push(+x);
+        arr.push({s:sq,d:dq});
+      }
+    }
+  }
+  const full=SUMS.some(x=>g.marks[x]>=10);
+  const fits=(es,exact)=>{
+    const S=es.filter(e=>e.s).map(e=>e.s),Dd=es.filter(e=>e.d).map(e=>e.d);
+    if(!arr){
+      // Table dice: only the shape of the turn can be checked.
+      if(S.length>2||Dd.length>1)return false;
+      return !exact||((S.length===2||(S.length<2&&full))&&(setF.length===3||Dd.length===1));
+    }
+    return arr.some(a=>sub(S,a.s,exact)&&sub(Dd,a.d,exact));
+  };
+  const bad=new Set(),ok=[];
+  evs.forEach((e,i)=>{if(fits([...ok,e],false))ok.push(e);else bad.add(i)});
+  return {bad,complete:!bad.size&&fits(evs,true)};
+}
+function commitTurn(){
+  for(const e of T()){if(!isD(e))g.marks[e.s]=Math.min(10,g.marks[e.s]+1);else{const d=g.dis[e.j];if(e.f)d.f=e.f;d.n=Math.min(8,d.n+1)}}
+  g.seq=[];
+}
+function dropLast(pred){const q=T();for(let k=q.length-1;k>=0;k--)if(pred(q[k])){q.splice(k,1);return}}
+
 function render(){
+  const {pm,pd,pf}=pend();PM=pm;
+  const info=mp&&T().length?judge(T(),g.tf):{bad:new Set()};
+  const bs={},bd=[0,0,0];
+  T().forEach((e,i)=>{if(info.bad.has(i)){if(isD(e))bd[e.j]++;else bs[e.s]=(bs[e.s]||0)+1}});
+  // Box classes: committed marks 'on'; this turn's 'on pd'; the last ones that don't fit also 'bad'.
+  const kind=(i,n,p,b)=>i<n?' on':i<n+p?(i>=n+p-b?' on pd bad':' on pd'):'';
   const head=`<div class="row hd"><span></span><span class="pv">pts</span><div class="hz"><span class="a">−200</span><span>0</span><span class="c">points</span></div><span class="sc nil" style="font-size:12px">row</span></div>`;
   $('pad').innerHTML=head+SUMS.map(s=>{
-    const n=g.marks[s],v=score(s);
-    const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s';
-      return `<button type="button" class="bx ${k}${i<n?' on':''}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${i<n?', marked':''}"></button>`}).join('');
-    return `<div class="row${n>=6?' hot':''}"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${n?fmt(v):'–'}</div></div>`}).join('');
+    const n=g.marks[s],p=pm[s]||0,e=n+p,v=score(s);
+    const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s',c=kind(i,n,p,bs[s]||0);
+      return `<button type="button" class="bx ${k}${c}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':c?', marked':''}"></button>`}).join('');
+    return `<div class="row${e>=6?' hot':''}"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${e?fmt(v):'–'}</div></div>`}).join('');
   $('dis').innerHTML=g.dis.map((d,j)=>{
-    const bx=Array.from({length:8},(_,i)=>`<button type="button" class="bx${i<d.n?' on':''}" data-d="${j}" data-i="${i+1}" ${d.f?'':'disabled'} aria-label="Discard ${d.f||'not chosen'}, box ${i+1}"></button>`).join('');
-    return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${d.f?'Discard number '+d.f+', change':'Choose discard number'}">${die(d.f)}</button><div class="dbx">${bx}</div></div>`}).join('');
+    const f=d.f||pf[j];
+    const bx=Array.from({length:8},(_,i)=>{const c=kind(i,d.n,pd[j],bd[j]);return `<button type="button" class="bx${c}" data-d="${j}" data-i="${i+1}" ${f?'':'disabled'} aria-label="Discard ${f||'not chosen'}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':''}"></button>`}).join('');
+    return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${f?'Discard number '+f+', change':'Choose discard number'}">${die(f)}</button><div class="dbx">${bx}</div></div>`}).join('');
   const t=SUMS.reduce((a,s)=>a+score(s),0);
   const box=$('totbox');
   $('total').textContent=t>0?'+'+t:t<0?'−'+Math.abs(t):'0';
   box.className='tot '+cls(t);
   if(lastT!==null&&lastT!==t){box.classList.remove('bump');void box.offsetWidth;box.classList.add('bump')}
   lastT=t;
+  $('tlbl').textContent=ended()?'Final':'Total';
   if(!mp)$('undo').disabled=!hist.length;
   save();
   const over=ended();
@@ -271,9 +344,9 @@ function showRes(){
   $('res').classList.add('show');$('rclose').focus();
 }
 function openPick(j){
-  pickIdx=j;const used=g.dis.map((d,k)=>k===j?0:d.f);
-  $('faces').innerHTML=[1,2,3,4,5,6].map(f=>`<button type="button" data-f="${f}" class="${g.dis[j].f===f?'cur':''}" ${used.includes(f)?'disabled':''} aria-label="Die ${f}">${die(f)}</button>`).join('');
-  $('clr').disabled=!g.dis[j].f;
+  pickIdx=j;const {pf}=pend(),fo=k=>g.dis[k].f||pf[k],used=g.dis.map((d,k)=>k===j?0:fo(k));
+  $('faces').innerHTML=[1,2,3,4,5,6].map(f=>`<button type="button" data-f="${f}" class="${fo(j)===f?'cur':''}" ${used.includes(f)?'disabled':''} aria-label="Die ${f}">${die(f)}</button>`).join('');
+  $('clr').disabled=!fo(j);
   $('pick').classList.add('show');
   const first=$('faces').querySelector('button:not(:disabled)');if(first)first.focus();
 }
@@ -282,21 +355,38 @@ const close=()=>{for(const id of ['pick','dlg','res','mpd','wd','nt'])$(id).clas
 $('pad').addEventListener('click',e=>{
   const b=e.target.closest('.bx');if(!b)return;
   const s=+b.dataset.s,i=+b.dataset.i,n=g.marks[s];
+  if(mp){
+    // Shared game: tap past this turn's marks to add one, tap this turn's last mark to take it back.
+    if(!turnOn())return;
+    const p=pend().pm[s]||0;
+    if(i<=n)return;
+    if(i<=n+p)dropLast(x=>x.s===s);else if(n+p<10)T().push({s});else return;
+    render();return;
+  }
   if(i<=n){push();g.marks[s]=n-1}else if(n<10){push();g.marks[s]=n+1}else return;
   render();
 });
 $('dis').addEventListener('click',e=>{
-  const p=e.target.closest('[data-pick]');if(p){openPick(+p.dataset.pick);return}
+  const p=e.target.closest('[data-pick]');
+  if(p){const j=+p.dataset.pick;if(mp&&(!turnOn()||g.dis[j].n>0))return;openPick(j);return}
   const b=e.target.closest('.bx');if(!b||b.disabled)return;
   const d=g.dis[+b.dataset.d],i=+b.dataset.i;
+  if(mp){
+    if(!turnOn())return;
+    const j=+b.dataset.d,{pd,pf}=pend(),q=pd[j];
+    if(!(d.f||pf[j])||i<=d.n)return;
+    if(i<=d.n+q)dropLast(x=>isD(x)&&x.j===j);else if(d.n+q<8)T().push({j});else return;
+    render();return;
+  }
   if(i<=d.n){push();d.n--}else if(d.n<8){push();d.n++}else return;
   render();
 });
 $('faces').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(mp){g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));T().push({j:pickIdx,f:+b.dataset.f});close();render();return}
   push();const d=g.dis[pickIdx];d.f=+b.dataset.f;if(!d.n)d.n=1;close();render();
 });
-$('clr').addEventListener('click',()=>{push();g.dis[pickIdx]={f:0,n:0};close();render()});
+$('clr').addEventListener('click',()=>{if(mp){g.seq=T().filter(x=>!(isD(x)&&x.j===pickIdx));close();render();return}push();g.dis[pickIdx]={f:0,n:0};close();render()});
 $('pno').addEventListener('click',close);
 $('rclose').addEventListener('click',close);
 // Clear stats needs two taps, so a stray finger can't wipe them.
@@ -312,9 +402,15 @@ $('rnew').addEventListener('click',()=>{hist=[];g=blank();clearDice();close();re
 $('stats').addEventListener('click',showRes);
 // In a shared game this button is Done; on your own it is Undo.
 $('undo').addEventListener('click',()=>{if(mp){mpAct();return}if(!hist.length)return;g=JSON.parse(hist.pop());render()});
-$('new').addEventListener('click',()=>$('dlg').classList.add('show'));
+$('new').addEventListener('click',()=>{
+  if(mp&&!amHost())return;
+  const o=mp&&gameOver();
+  $('dlgt').textContent=!mp?'Clear this scorecard and start a new game?':o?'Start the next game for everyone?':'Not everyone has finished. Start a new game for everyone?';
+  $('yes').textContent=mp?'Start for everyone':'Start new game';
+  $('dlg').classList.add('show');
+});
 $('no').addEventListener('click',close);
-$('yes').addEventListener('click',()=>{hist=[];g=blank();clearDice();close();render()});
+$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,t:ts()});return}hist=[];g=blank();clearDice();close();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
 
@@ -400,11 +496,21 @@ const FBV='13.4.0',CFG={apiKey:"AIzaSyDGqvtSKGlm_v43sbQuD_U3BJ1tVH1G3xQ",authDom
 const RKEY='cse-room-v1',NKEY='cse-dicen-v1',STALE=2*60*60*1000,LET='ABCDEFGHJKMNPQRSTUVWXYZ';
 // mp: the game you are in ({code, role}) or null. room: the game as the database has it.
 // Each roll has a number n. A player is done for this roll when their d equals n; fin means their own game is over.
-let mp=null,room=null,fb=null,offs=0,online=false,lastN=null,subs=[],me={d:0,fin:false};
+// Each game at the table has a number g. seenG: the last game this phone set up a board for.
+// myG: the game this phone plays in (0 while sitting out until the next game).
+let mp=null,room=null,fb=null,offs=0,online=false,lastN=null,subs=[],me={d:0,fin:false},seenG=null,myG=0;
 const amHost=()=>mp?.role==='host';
 const curN=()=>room?.n|0;
 const nowS=()=>Date.now()+offs;
-const others=()=>room?Object.entries(room.players||{}).filter(([u])=>u!==room.host).map(([,v])=>v||{}):[];
+const G=()=>room?.g||1;
+// Players in this game; anyone waiting for the next game isn't counted.
+const others=()=>room?Object.entries(room.players||{}).filter(([u])=>u!==room.host).map(([,v])=>v||{}).filter(x=>x.pg===undefined||x.pg===G()):[];
+const spect=()=>!!mp&&!amHost()&&myG!==G();
+const myDone=()=>!!room&&(amHost()?(room.hd|0):(me.d|0))===curN();
+// Can this phone mark boxes right now? Only during a roll, before Done, while still playing.
+const turnOn=()=>!!mp&&!!room&&!spect()&&curN()>0&&!ended()&&!myDone();
+const gameOver=()=>!!room&&curN()>0&&!!room.hf&&others().every(x=>x.fin);
+const saveR=()=>{try{localStorage.setItem(RKEY,JSON.stringify({code:mp.code,role:mp.role,seenG,myG}))}catch(e){}};
 const hostDone=()=>!!room&&(!!room.hf||(room.hd|0)===curN());
 function tally(){const p=others();return {done:p.filter(x=>x.fin||(x.d|0)===curN()).length+(hostDone()?1:0),all:p.length+1}}
 const canRoll=()=>{const t=tally();return !!room&&t.done===t.all};
@@ -438,7 +544,7 @@ async function createRoom(mode){
   throw new Error('Could not make a game code. Try again.');
 }
 // Host or join, then follow the game. resume: reopen the game you were in before the app closed.
-async function enter({mode,code,resume,role}){
+async function enter({mode,code,resume,role,sg,mg}){
   mp={code:code||'',role:mode?'host':role==='host'?'host':'player'};room=null;online=false;drawShared();
   try{
     await loadFb();
@@ -449,11 +555,12 @@ async function enter({mode,code,resume,role}){
       mp.role=v.host===fb.uid?'host':'player';
     }
   }catch(e){
-    if(resume){drawShared();setTimeout(()=>mp&&!room&&enter({code,role,resume:true}).catch(()=>{}),15000);return}
+    if(resume){drawShared();setTimeout(()=>mp&&!room&&enter({code,role,resume:true,sg,mg}).catch(()=>{}),15000);return}
     mp=null;drawShared();render();throw e;
   }
   mp.code=code;
-  try{localStorage.setItem(RKEY,JSON.stringify(mp))}catch(e){}
+  seenG=resume&&sg!=null?sg:null;myG=resume?(mg|0):0;
+  saveR();
   me={d:0,fin:ended()};lastN=null;
   const {D,db,uid}=fb,mine=rref('players/'+uid);
   subs.push(D.onValue(rref(),s=>onRoom(s.val()),()=>mpEnd('Could not open that game.')));
@@ -462,7 +569,7 @@ async function enter({mode,code,resume,role}){
     if(online&&mp){
       // Presence: when this phone drops off, the database marks it gone by itself.
       if(amHost()){D.onDisconnect(rref('hon')).set(false).catch(fail);if(room)upd({hon:true})}
-      else{D.onDisconnect(mine).remove().catch(fail);D.set(mine,{d:me.d|0,fin:ended()}).catch(fail)}
+      else{D.onDisconnect(mine).remove().catch(fail);D.set(mine,{d:me.d|0,fin:ended(),pg:myG}).catch(fail)}
     }
     drawShared();
   }));
@@ -475,7 +582,19 @@ function onRoom(v){
   room=v;mp.role=v.host===fb.uid?'host':'player';
   const mine=v.players?.[fb.uid];if(mine)me.d=mine.d|0;
   if(amHost()&&online&&v.hon!==true)upd({hon:true});
-  const n=v.n|0,tag=mp.code+':'+n;
+  const n=v.n|0,tag=mp.code+':'+n,gg=v.g||1;
+  // A new game at the table (or joining one): start an empty board. Joining after the first roll sits out until the next game.
+  if(seenG!==gg){
+    seenG=gg;myG=amHost()||n===0?gg:0;hist=[];g=blank();g.tn=null;
+    me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false});
+    saveR();render();
+  }
+  // A new roll: a finished turn left un-Done (the host rolled anyway) still counts; an unfinished one is dropped.
+  if(!spect()&&g.tn!==n){
+    if(T().length&&judge(T(),g.tf).complete)commitTurn();
+    g.seq=[];g.last=null;g.tn=n;g.tf=v.mode!=='table'&&Array.isArray(v.f)?v.f.slice():null;
+    render();
+  }
   let seen='';try{seen=localStorage.getItem(NKEY)||''}catch(e){}
   if(n&&v.mode!=='table'&&Array.isArray(v.f)&&v.f.length===5&&n!==lastN){
     // A roll you have not seen yet lands in the order it was rolled; one you already arranged keeps your order.
@@ -489,7 +608,7 @@ setInterval(()=>{if(room)onRoom(room)},60000);
 function mpEnd(msg){
   for(const u of subs)u();subs=[];
   if(fb&&mp){fb.D.onDisconnect(amHost()?rref('hon'):rref('players/'+fb.uid)).cancel().catch(()=>{})}
-  mp=null;room=null;lastN=null;online=false;
+  mp=null;room=null;lastN=null;online=false;g.seq=[];g.last=null;
   try{localStorage.removeItem(RKEY)}catch(e){}
   if(!$('mpd').classList.contains('show'))close();
   drawShared();render();
@@ -520,17 +639,36 @@ function hostRoll(){
   upd(o);
 }
 // The Done button: black until you tap it; green when you're done. The host's goes red while others finish, then green to roll.
+// Done only takes a whole turn that fits the dice. Otherwise amber boxes pulse, or the button says what's missing.
+function tryDone(){
+  const info=judge(T(),g.tf);
+  if(!info.complete){
+    if(info.bad.size)for(const el of document.querySelectorAll('.bx.bad')){el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse')}
+    else{const b=$('undo');b.textContent='Incomplete';b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');clearTimeout(tryDone.t);tryDone.t=setTimeout(drawAct,1400)}
+    return false;
+  }
+  g.last={n:curN(),m:JSON.stringify({marks:g.marks,dis:g.dis}),seq:T().slice()};
+  commitTurn();render();
+  return true;
+}
+// Tapping Done again before the next roll takes the turn back to change it.
+function undoDone(){
+  if(g.last&&g.last.n===curN()){const b=JSON.parse(g.last.m);g.marks=b.marks;g.dis=b.dis;g.seq=g.last.seq}
+  g.last=null;render();
+}
 function mpAct(){
   if(!room)return;
   const n=curN();
   if(amHost()){
     const t=tally();
+    if(gameOver())return;
     if(t.done===t.all)hostRoll();
     else if(hostDone()){$('wt').textContent=`Waiting on ${t.all-t.done} ${t.all-t.done===1?'player':'players'}`;$('wno').hidden=!!room.hf;$('wd').classList.add('show');$('wx').focus()}
-    else upd({hd:n,t:ts()});
+    else if(tryDone())upd({hd:n,t:ts()});
   }else{
-    if(!n||ended())return;
-    setMe({d:(me.d|0)===n?0:n});
+    if(!n||ended()||spect()||gameOver())return;
+    if((me.d|0)===n){undoDone();setMe({d:0})}
+    else if(tryDone())setMe({d:n});
   }
 }
 function drawAct(){
@@ -539,12 +677,14 @@ function drawAct(){
   if(!mp)return set('Undo','',!hist.length);
   if(!room)return set(online||!fb?'Joining…':'Offline','blk',1);
   const n=curN();
+  if(spect())return set('Next game','fin',1);
+  if(gameOver())return set('Game Over','over',1);
   if(amHost()){
     const t=tally();
     if(t.done===t.all)set('Roll!','go');
     else if(hostDone())set(`Waiting ${t.done}/${t.all}`,'wait');
     else set('Done','blk');
-  }else if(ended())set('Finished','go',1);
+  }else if(ended())set('Finished','fin',1);
   else if(!n)set('Done','blk',1);
   else if((me.d|0)===n)set('Done ✓','go');
   else set('Done','blk');
@@ -562,7 +702,8 @@ function drawShared(){
     const s=!online||!room?'connecting':amHost()?(table?'you roll':'double-tap to roll'):!room.hon?'host away':table?'host rolls':'host rolls';
     h.append(' · '+s);
   }
-  $('new').classList.toggle('pri',!mp);
+  $('new').classList.toggle('pri',!mp||(amHost()&&gameOver()));
+  $('new').disabled=!!mp&&!amHost();
   $('mp').style.color=mp?'var(--grn)':'';
   if($('mpd').classList.contains('show'))fillMp();
   drawAct();
@@ -597,13 +738,13 @@ $('jcode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCas
 $('jf').addEventListener('submit',e=>{e.preventDefault();const c=$('jcode').value;if(!/^[A-Z]{4}$/.test(c)){$('mperr').textContent='A game code is 4 letters.';return}go({code:c})});
 $('leave').addEventListener('click',()=>{close();leave()});
 $('wx').addEventListener('click',close);
-$('wno').addEventListener('click',()=>{close();upd({hd:0})});
+$('wno').addEventListener('click',()=>{close();undoDone();upd({hd:0})});
 $('wgo').addEventListener('click',()=>{close();hostRoll()});
 $('ntok').addEventListener('click',close);
 function mpResume(){
   drawShared();
   let s=null;try{s=JSON.parse(localStorage.getItem(RKEY))}catch(e){}
-  if(s&&/^[A-Z]{4}$/.test(s.code))enter({code:s.code,role:s.role,resume:true}).catch(()=>{});
+  if(s&&/^[A-Z]{4}$/.test(s.code))enter({code:s.code,role:s.role,resume:true,sg:s.seenG,mg:s.myG}).catch(()=>{});
 }
 
 const valid=x=>x&&x.marks&&Array.isArray(x.dis)&&x.dis.length===3;
