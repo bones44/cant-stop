@@ -182,7 +182,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v11</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v12</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -682,15 +682,16 @@ function drawAct(){
   const n=curN();
   if(spect())return set('Next game','fin',1);
   if(gameOver())return set('Game Over','over',1);
+  // Everyone sees how many are done this roll, the host and finished players included, once anyone is.
+  const t=tally(),c=t.done?` ${t.done}/${t.all}`:'';
   if(amHost()){
-    const t=tally();
     if(t.done===t.all)set('Roll!','go');
-    else if(hostDone())set(`Waiting ${t.done}/${t.all}`,'wait');
-    else set('Done','blk');
+    else if(hostDone())set('Waiting'+c,'wait');
+    else set('Done'+c,'blk');
   }else if(ended())set('Finished','fin',1);
   else if(!n)set('Done','blk',1);
-  else if((me.d|0)===n)set('Done ✓','go');
-  else set('Done','blk');
+  else if((me.d|0)===n)set('Done ✓'+c,'go');
+  else set('Done'+c,'blk');
 }
 function drawShared(){
   const table=!!mp&&room?.mode==='table',f=folded||table;
