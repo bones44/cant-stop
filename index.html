@@ -220,12 +220,12 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
       <div class="dis" id="dis"></div>
     </div>
-    <div class="acts"><button id="undo" class="blk" type="button">Done</button><button id="new" class="pri" type="button">New game</button></div>
+    <div class="acts"><button id="undo" class="blk" type="button">Done</button><button id="chg" type="button" hidden>Change</button><button id="new" class="pri" type="button">New game</button></div>
     <div>
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
-      <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
+      <div class="dice" id="dice" role="group" aria-label="Dice. Drag a die to move it; double-tapping also rolls. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v13</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v14</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -271,7 +271,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 </div>
 <div class="dlg" id="wd" role="dialog" aria-modal="true" aria-labelledby="wt">
   <div><p id="wt">Waiting on players</p><p class="sub">Roll anyway if someone has stepped away. To take someone out of the game, tap the people button by the title.</p>
-  <nav><button id="wx" type="button">Cancel</button><button id="wno" type="button">Not done yet</button><button id="wgo" class="pri" type="button">Roll anyway</button></nav></div>
+  <nav><button id="wx" type="button">Cancel</button><button id="wgo" class="pri" type="button">Roll anyway</button></nav></div>
 </div>
 <div class="dlg" id="nt" role="alertdialog" aria-modal="true" aria-labelledby="ntt">
   <div><p id="ntt"></p><nav><button id="ntok" class="pri" type="button">OK</button></nav></div>
@@ -307,6 +307,7 @@ const $=id=>document.getElementById(id);
 // lighter until Done. Done adds them to the card for good, so earlier turns can't be changed.
 // g.tn is the roll this turn belongs to and g.tf its five dice (none for table dice or dice rolled by hand).
 // On your own, g.sd means Done is tapped; the next roll or tap starts a new turn.
+// With the dice row folded away you are rolling real dice, so the button stays Done instead of turning into Roll!.
 const T=()=>g.seq||(g.seq=[]);
 const isD=e=>e.s===undefined;
 function pend(){const pm={},pd=[0,0,0],pf=[0,0,0];for(const e of T()){if(!isD(e))pm[e.s]=(pm[e.s]||0)+1;else{pd[e.j]++;if(e.f)pf[e.j]=e.f}}return {pm,pd,pf}}
@@ -492,7 +493,7 @@ function roll(){
   if(rolling)return;
   if(!mp){
     // On your own a roll starts the next turn, so finish this one first.
-    if(T().length){const b=$('undo');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}
+    if(!ended()&&!soloRoll()){const b=$('undo');b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');return}
     const f=dice.map(rnd);g.sd=false;g.last=null;g.tf=f;save();rollTo(f);drawAct();return;
   }
   if(!amHost()||!room)return;
@@ -735,17 +736,31 @@ function tryDone(){
     return false;
   }
   g.last={n:curN(),m:JSON.stringify({marks:g.marks,dis:g.dis}),seq:T().slice()};
-  commitTurn();render();
+  doneAt=Date.now();commitTurn();render();
   return true;
 }
+// Done turns into Roll! under the same finger, so a quick second tap must not roll.
+let doneAt=0;
+const justDone=()=>Date.now()-doneAt<600;
+// Change: the host, or someone on their own, reopens the turn they just finished, until the next roll.
+const canChange=()=>!ended()&&!!g.last&&(mp?amHost()&&!!room&&!room.closed&&curN()>0&&myDone()&&g.last.n===curN():!!g.sd&&!folded);
+function change(){
+  if(!canChange())return;
+  if(!mp)g.sd=false;
+  undoDone();
+  if(mp)upd({hd:0});
+}
+$('chg').addEventListener('click',change);
 // Tapping Done again before the next roll takes the turn back to change it.
 function undoDone(){
   if(g.last&&g.last.n===curN()){const b=JSON.parse(g.last.m);g.marks=b.marks;g.dis=b.dis;g.seq=g.last.seq}
   g.last=null;render();
 }
 // On your own: Done ends the turn; tapping Done ✓ before the next roll or tap takes it back.
+const soloRoll=()=>!ended()&&(!!g.sd||(!T().length&&!g.tf));
 function soloAct(){
   if(ended())return;
+  if(!folded&&soloRoll()){if(!justDone())roll();return}
   if(g.sd){g.sd=false;undoDone();return}
   if(tryDone()){g.sd=true;save();drawAct()}
 }
@@ -755,8 +770,9 @@ function mpAct(){
   if(room.closed||gameOver()||(ended()&&!amHost())){cardView=false;drawAct();return}
   if(amHost()){
     const t=tally();
+    if(justDone())return;
     if(t.done===t.all)hostRoll();
-    else if(hostDone()){$('wt').textContent='Waiting on '+list(others().filter(x=>!x.fin&&(x.d|0)!==n).map(nameOf));$('wno').hidden=!!room.hf;$('wd').classList.add('show');$('wx').focus()}
+    else if(hostDone()){$('wt').textContent='Waiting on '+list(others().filter(x=>!x.fin&&(x.d|0)!==n).map(nameOf));$('wd').classList.add('show');$('wx').focus()}
     else if(tryDone())upd({hd:n,t:ts()});
   }else{
     if(!n||spect())return;
@@ -764,11 +780,11 @@ function mpAct(){
     else if(tryDone())setMe({d:n});
   }
 }
-function drawAct(){drawBtn();drawWait()}
+function drawAct(){drawBtn();const c=canChange();$('chg').hidden=!c;$('new').hidden=c;drawWait()}
 function drawBtn(){
   const b=$('undo');b.disabled=false;
   const set=(t,c,off)=>{b.textContent=t;b.className=c;b.disabled=!!off};
-  if(!mp)return ended()?set('Game Over','over',1):g.sd?set('Done ✓','go'):set('Done','blk');
+  if(!mp)return ended()?set('Game Over','over',1):!folded&&soloRoll()?set('Roll!','go'):g.sd?set('Done ✓','go'):set('Done','blk');
   if(!room)return set(online||!fb?'Joining…':'Offline','blk',1);
   const n=curN();
   if(spect())return set('Next game','fin',1);
@@ -790,11 +806,11 @@ function drawShared(){
   $('fold').disabled=table;$('fold').setAttribute('aria-expanded',String(!f));
   $('dname').textContent=table?'Table dice':'Dice';
   const h=$('dhint');h.textContent='';
-  if(!mp)h.textContent=folded?'':'Double-tap: roll · drag: move';
+  if(!mp)h.textContent=folded?'':'Drag to rearrange';
   else if(!mp.code)h.textContent='Starting…';
   else{
     const b=document.createElement('b');b.textContent=mp.code;h.append(b);
-    const s=!online||!room?'connecting':amHost()?(table?'you roll':'double-tap to roll'):!room.hon?'host away':table?'host rolls':'host rolls';
+    const s=!online||!room?'connecting':amHost()?'you roll':!room.hon?'host away':table?'host rolls':'host rolls';
     h.append(' · '+s);
   }
   $('new').classList.toggle('pri',!mp||(amHost()&&gameOver()));
@@ -937,7 +953,6 @@ $('jcode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCas
 $('jf').addEventListener('submit',e=>{e.preventDefault();const c=$('jcode').value;if(!/^[A-Z]{4}$/.test(c)){$('mperr').textContent='A game code is 4 letters.';return}go({code:c})});
 $('leave').addEventListener('click',()=>{close();leave()});
 $('wx').addEventListener('click',close);
-$('wno').addEventListener('click',()=>{close();undoDone();upd({hd:0})});
 $('wgo').addEventListener('click',()=>{close();hostRoll()});
 $('ntok').addEventListener('click',close);
 function mpResume(){
