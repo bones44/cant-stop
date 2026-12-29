@@ -89,7 +89,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .bx.on.pd.bad{background:repeating-linear-gradient(135deg,var(--amb) 0 4px,var(--amb2) 4px 8px);border:1.5px solid var(--ambl);box-shadow:none}
 @media(prefers-reduced-motion:no-preference){.bx.bad.pulse{position:relative;z-index:2;animation:pulse .42s ease-in-out 2}@keyframes pulse{50%{transform:scale(1.35)}}}
 @media(prefers-reduced-motion:reduce){.bx.bad.pulse{outline:3px solid var(--ambl);outline-offset:1px}}
-.hb{display:flex;gap:2px;margin-right:-4px}.hb .sbtn{margin:0}
+.hb{flex:none;display:flex;gap:2px;margin-right:-4px}.hb .sbtn{margin:0}
 .fold{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 0;margin:-2px 0;border:0;background:none;font:inherit;color:inherit;min-height:0}
 .fold svg{width:12px;height:12px;transition:transform .15s}
 .side.folded .fold svg{transform:rotate(-90deg)}
@@ -102,6 +102,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .jrow{display:flex;gap:8px;margin:0 0 14px}
 .jrow input{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:900 20px Archivo,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:0 8px}
 .jrow input:focus-visible{outline:3px solid var(--grnfill);outline-offset:1px}
+.nrow input{letter-spacing:0;text-transform:none;font-size:18px}
 .jrow button{min-height:44px;padding:0 18px;border-radius:9px;border:1.5px solid var(--red);background:var(--red);color:#fff}
 .dlg .err{color:var(--red);font-size:14px;margin:-6px 0 10px}.dlg .err:empty{display:none}
 /* rolling dice: double-tap the tray to roll, drag a die sideways to reorder */
@@ -144,7 +145,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
 .dlg.show{display:flex}
-.dlg>div{background:var(--paper);color:var(--ink);border-radius:14px;padding:18px;max-width:420px;width:100%}
+.dlg>div{max-height:100%;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:14px;padding:18px;max-width:420px;width:100%}
 .dlg p{margin:0 0 12px;font-weight:700}
 .dlg nav{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .dlg nav button{min-height:44px;padding:0 16px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
@@ -152,6 +153,48 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .res{text-align:center}
 .res .k{margin:0;font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
 .res .big{margin:2px 0 10px;font-weight:900;font-size:clamp(48px,16vh,84px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+/* the waiting room: lobby, standings and final results, over the card */
+[hidden]{display:none!important}
+.wr{position:fixed;inset:0;z-index:4;display:none;background:var(--paper);color:var(--ink);padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wr.show{display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(14px,3vw,36px);justify-content:center}
+.wrl{display:flex;flex-direction:column;overflow-y:auto}
+.wrt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrt h2{margin:0;color:var(--red);font-weight:900;font-size:clamp(22px,6.5vh,34px);line-height:1.1;letter-spacing:-.01em;outline:none}
+.wcode{margin:6px 0 0;font-weight:900;font-size:clamp(48px,19vh,92px);line-height:1;letter-spacing:.08em}
+.wsub{margin:6px 0 10px;font-size:15px;color:var(--soft)}
+.wr .stats{max-width:340px;text-align:center}
+.wbtn{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+.wbtn button{min-height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper)}
+.wbtn .big1{min-height:52px;font-size:18px;font-weight:900;background:var(--grnfill);border-color:var(--grnfill);color:#fff}
+.wbtn .big1.wait{background:var(--redfill);border-color:var(--redfill)}
+.wbtn .big1:disabled{background:var(--paper);border-color:var(--line);color:var(--soft);cursor:default}
+.wr button.arm{color:var(--red);border-color:var(--red)}
+.wlist{list-style:none;margin:0;padding:0;overflow-y:auto}
+.wlist li{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 4px;border-bottom:1.5px solid var(--line)}
+.wlist .rk{flex:none;width:38px;text-align:center;font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}
+.wlist .nm{flex:1;line-height:1.2}
+.wlist .nm b{display:block;font-weight:900;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlist .nm small{font-size:13px;color:var(--soft)}
+.wlist .pt{flex:none;font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}
+.wlist .out .rk,.wlist .out .pt{font-size:18px;opacity:.7}
+.wlist .top{background:var(--mint)}
+.wlist .rm{flex:none;min-height:40px;padding:0 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);font-size:13px}
+@media (orientation:portrait) and (max-width:700px){
+  .wr.show{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+  .wrl{display:contents}.wrh{order:0}.wlist{order:1}.wbtn{order:2;margin:0}
+  .wcode{font-size:72px}.wrt h2{font-size:30px}
+}
+@media (min-width:900px) and (min-height:560px){.wr.show{grid-template-columns:360px minmax(0,560px);padding:48px}}
+/* emoji: a small tray, and the ones floating up the screen */
+.etray{position:fixed;z-index:6;display:none;grid-template-columns:repeat(4,48px);gap:4px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);box-shadow:0 8px 24px rgb(0 0 0/.25)}
+.etray.show{display:grid}
+.etray button{height:48px;padding:0;border:0;border-radius:10px;background:none;font-size:28px;line-height:1}
+.emob:disabled{opacity:.35}
+.fly{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.fly div{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;font-size:clamp(40px,13vh,64px);line-height:1.1;opacity:0;animation:fade 3s ease-out}
+.fly small{font:700 13px Archivo,system-ui,sans-serif;padding:2px 8px;border-radius:99px;background:var(--ink);color:var(--paper);white-space:nowrap}
+@keyframes fade{0%,100%{opacity:0;transform:translateY(-30vh)}15%,75%{opacity:1;transform:translateY(-30vh)}}
+@media(prefers-reduced-motion:no-preference){.fly div{animation:fly 3.6s ease-out}@keyframes fly{0%{opacity:0;transform:translate(0,100%)}10%{opacity:1}35%{transform:translate(14px,-32vh)}65%{transform:translate(-12px,-62vh)}75%{opacity:1}100%{opacity:0;transform:translate(6px,-92vh)}}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .stats div{border:1.5px solid var(--line);border-radius:10px;padding:6px 4px}
 .stats span{display:block;font-size:12px;font-weight:700;color:var(--soft)}
@@ -171,7 +214,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 <main class="card">
   <section class="sums" id="pad" aria-label="Sum rows"></section>
   <aside class="side">
-    <h1><span>Can't Stop Express</span><span class="hb"><button id="mp" class="sbtn" type="button" aria-label="Play together" title="Play together"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.8 3 5.7"/></svg></button><button id="stats" class="sbtn" type="button" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6M3 21h18"/></svg></button></span></h1>
+    <h1><span>Can't Stop Express</span><span class="hb"><button id="emo" class="sbtn emob" type="button" aria-label="Send an emoji" title="Send an emoji" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.3v.4M15 9.3v.4"/></svg></button><button id="mp" class="sbtn" type="button" aria-label="Play together" title="Play together"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.8 3 5.7"/></svg></button><button id="stats" class="sbtn" type="button" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6M3 21h18"/></svg></button></span></h1>
     <p class="tip">Turn your phone sideways to see the whole card at once.</p>
     <div>
       <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
@@ -182,9 +225,24 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Double-tap to roll and drag a die to move it. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v12</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v13</small></span><b id="total">0</b></div>
   </aside>
 </main>
+
+<div class="wr" id="wr" role="dialog" aria-modal="true" aria-labelledby="wrt">
+  <div class="wrl">
+    <div class="wrh">
+      <div class="wrt"><h2 id="wrt" tabindex="-1"></h2><button class="sbtn emob" type="button" aria-label="Send an emoji" title="Send an emoji"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.3v.4M15 9.3v.4"/></svg></button></div>
+      <p class="wcode" id="wcode"></p>
+      <p class="wsub" id="wsub" aria-live="polite"></p>
+      <div class="stats" id="wst"><div><span>Your best</span><b id="wbest"></b></div><div><span>Worst</span><b id="wworst"></b></div><div><span>Average</span><b id="wavg"></b></div></div>
+    </div>
+    <div class="wbtn"><button id="wmain" class="big1" type="button"></button><button id="wcard" type="button"></button><button id="wleave" type="button"></button></div>
+  </div>
+  <ol class="wlist" id="wlist"></ol>
+</div>
+<div class="etray" id="etray" role="group" aria-label="Choose an emoji"></div>
+<div class="fly" id="fly" aria-hidden="true"></div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt">
   <div><p id="dlgt">Clear this scorecard and start a new game?</p>
@@ -201,6 +259,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 <div class="dlg" id="mpd" role="dialog" aria-modal="true" aria-labelledby="mpt">
   <div><p id="mpt">Play together</p>
   <div id="mpout">
+    <div class="jrow nrow"><input id="pname" maxlength="14" autocomplete="nickname" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Your name" aria-label="Your name"></div>
     <p class="sub">Host a game. You roll, and everyone sees the same roll.</p>
     <nav class="col"><button id="hdig" class="pri" type="button">Host with digital dice</button><button id="htab" type="button">Host with table dice</button></nav>
     <p class="sub">Or join someone's game with their code.</p>
@@ -211,7 +270,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
   <nav><button id="mpx" type="button">Close</button></nav></div>
 </div>
 <div class="dlg" id="wd" role="dialog" aria-modal="true" aria-labelledby="wt">
-  <div><p id="wt">Waiting on players</p><p class="sub">Roll anyway if someone has stepped away.</p>
+  <div><p id="wt">Waiting on players</p><p class="sub">Roll anyway if someone has stepped away. To take someone out of the game, tap the people button by the title.</p>
   <nav><button id="wx" type="button">Cancel</button><button id="wno" type="button">Not done yet</button><button id="wgo" class="pri" type="button">Roll anyway</button></nav></div>
 </div>
 <div class="dlg" id="nt" role="alertdialog" aria-modal="true" aria-labelledby="ntt">
@@ -327,14 +386,14 @@ function render(){
   save();
   const over=ended();
   if(g.id){const st=loadStats();if(over)st[g.id]=t;else delete st[g.id];try{localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
-  if(over&&wasOver===false)showRes();
+  if(over&&wasOver===false){if(mp)cardView=false;else showRes()}
   mpSync();
   wasOver=over;
 }
 function showRes(){
   const over=ended();
   $('rest').textContent=over?'Game over · final score':'Your stats';
-  $('rfin').hidden=!over;$('rnew').hidden=!over;
+  $('rfin').hidden=!over;$('rnew').hidden=!over||!!mp;
   const t=SUMS.reduce((a,s)=>a+score(s),0),v=Object.values(loadStats()).filter(Number.isFinite);
   const set=(id,x)=>{const e=$(id);e.textContent=fmt(x);e.className=cls(x)};
   set('rfin',t);$('rfin').classList.add('big');
@@ -397,12 +456,12 @@ $('undo').addEventListener('click',()=>{if(mp)mpAct();else soloAct()});
 $('new').addEventListener('click',()=>{
   if(mp&&!amHost())return;
   const o=mp&&gameOver();
-  $('dlgt').textContent=!mp?'Clear this scorecard and start a new game?':o?'Start the next game for everyone?':'Not everyone has finished. Start a new game for everyone?';
-  $('yes').textContent=mp?'Start for everyone':'Start new game';
+  $('dlgt').textContent=!mp?'Clear this scorecard and start a new game?':o?'Take everyone back to the lobby for a new game?':'Not everyone has finished. Take everyone back to the lobby for a new game?';
+  $('yes').textContent=mp?'Back to the lobby':'Start new game';
   $('dlg').classList.add('show');
 });
 $('no').addEventListener('click',close);
-$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,t:ts()});return}g=blank();clearDice();close();render()});
+$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,hs:0,t:ts()});return}g=blank();clearDice();close();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
 
@@ -494,17 +553,28 @@ const RKEY='cse-room-v1',NKEY='cse-dicen-v1',STALE=2*60*60*1000,LET='ABCDEFGHJKM
 // Each roll has a number n. A player is done for this roll when their d equals n; fin means their own game is over.
 // Each game at the table has a number g. seenG: the last game this phone set up a board for.
 // myG: the game this phone plays in (0 while sitting out until the next game).
-let mp=null,room=null,fb=null,offs=0,online=false,lastN=null,subs=[],me={d:0,fin:false},seenG=null,myG=0;
+let mp=null,room=null,fb=null,offs=0,online=false,lastN=null,subs=[],me={d:0,fin:false,s:0},seenG=null,myG=0;
+// Players: nm name, s score from finished turns, on false while their phone is away, left once they leave after finishing.
+// The host's own are on the room itself: hnm, hs, hon. closed: the host has left, and the results stay up.
+// fresh: this phone hasn't put itself in the game yet. sawMe: it has, so a missing entry means the host removed it.
+let fresh=false,sawMe=false,peek=false,cardView=false,wasFinal=false;
+const NMKEY='cse-name-v1';
+let myName='';try{myName=(localStorage.getItem(NMKEY)||'').slice(0,14)}catch(e){}
+const nameOf=x=>String(x?.nm||'Player').slice(0,14);
 const amHost=()=>mp?.role==='host';
 const curN=()=>room?.n|0;
 const nowS=()=>Date.now()+offs;
 const G=()=>room?.g||1;
 // Players in this game; anyone waiting for the next game isn't counted.
-const others=()=>room?Object.entries(room.players||{}).filter(([u])=>u!==room.host).map(([,v])=>v||{}).filter(x=>x.pg===undefined||x.pg===G()):[];
+const others=()=>room?Object.entries(room.players||{}).filter(([u,v])=>u!==room.host&&v&&v.d!==undefined).map(([u,v])=>({...v,u})).filter(x=>x.pg===undefined||x.pg===G()):[];
+const hostRow=()=>({u:room.host,nm:room.hnm||'Host',s:room.hs|0,fin:!!room.hf,on:room.hon,host:true});
+// People who joined after the first roll and are waiting for the next game.
+const sitting=()=>Object.entries(room?.players||{}).filter(([u,v])=>u!==room.host&&v&&v.d!==undefined&&v.pg!==undefined&&v.pg!==G()&&v.on!==false).map(([,v])=>v);
+const cardScore=()=>SUMS.reduce((a,s)=>{const n=g.marks[s];return a+(n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s])},0);
 const spect=()=>!!mp&&!amHost()&&myG!==G();
 const myDone=()=>!!room&&(amHost()?(room.hd|0):(me.d|0))===curN();
 // Can this phone mark boxes right now? Only during a roll, before Done, while still playing.
-const turnOn=()=>!!mp&&!!room&&!spect()&&curN()>0&&!ended()&&!myDone();
+const turnOn=()=>!!mp&&!!room&&!room.closed&&!spect()&&curN()>0&&!ended()&&!myDone();
 const playOn=()=>mp?turnOn():!ended();
 const gameOver=()=>!!room&&curN()>0&&!!room.hf&&others().every(x=>x.fin);
 const saveR=()=>{try{localStorage.setItem(RKEY,JSON.stringify({code:mp.code,role:mp.role,seenG,myG}))}catch(e){}};
@@ -535,7 +605,7 @@ async function createRoom(mode){
   for(let i=0;i<12;i++){
     const c=Array.from({length:4},()=>LET[Math.floor(Math.random()*LET.length)]).join('');
     // The rules refuse a code someone else is using, so on a refusal try another.
-    try{await fb.D.set(fb.D.ref(fb.db,'rooms/'+c),{host:fb.uid,mode,n:0,hd:0,hf:ended(),hon:true,t:ts()});return c}
+    try{await fb.D.set(fb.D.ref(fb.db,'rooms/'+c),{host:fb.uid,hnm:myName||'Host',hs:0,mode,n:0,hd:0,hf:false,hon:true,t:ts()});return c}
     catch(e){if(!/permission/i.test(String(e?.code||e?.message)))throw e}
   }
   throw new Error('Could not make a game code. Try again.');
@@ -549,6 +619,7 @@ async function enter({mode,code,resume,role,sg,mg}){
     else if(!resume){
       const v=(await fb.D.get(fb.D.ref(fb.db,'rooms/'+code))).val();
       if(!v||!v.host||nowS()-(Number(v.t)||0)>STALE)throw new Error(`No game with code ${code} right now. Check the code with the host.`);
+      if(v.closed)throw new Error('That game has ended. Ask the host for a new code.');
       mp.role=v.host===fb.uid?'host':'player';
     }
   }catch(e){
@@ -558,7 +629,8 @@ async function enter({mode,code,resume,role,sg,mg}){
   mp.code=code;
   seenG=resume&&sg!=null?sg:null;myG=resume?(mg|0):0;
   saveR();
-  me={d:0,fin:ended()};lastN=null;
+  me={d:0,fin:false,s:0};lastN=null;
+  fresh=!resume;sawMe=!!resume;peek=cardView=wasFinal=false;emoSeen=null;
   const {D,db,uid}=fb,mine=rref('players/'+uid);
   subs.push(D.onValue(rref(),s=>onRoom(s.val()),()=>mpEnd('Could not open that game.')));
   subs.push(D.onValue(D.ref(db,'.info/connected'),s=>{
@@ -566,7 +638,12 @@ async function enter({mode,code,resume,role,sg,mg}){
     if(online&&mp){
       // Presence: when this phone drops off, the database marks it gone by itself.
       if(amHost()){D.onDisconnect(rref('hon')).set(false).catch(fail);if(room)upd({hon:true})}
-      else{D.onDisconnect(mine).remove().catch(fail);D.set(mine,{d:me.d|0,fin:ended(),pg:myG}).catch(fail)}
+      else{
+        // A phone that drops off is only marked away, so its score stays in the standings.
+        D.onDisconnect(rref('players/'+uid+'/on')).set(false).catch(fail);
+        if(fresh){fresh=false;D.set(mine,{nm:myName||'Player',d:me.d|0,fin:me.fin,s:me.s|0,pg:myG,on:true,j:ts()}).catch(fail)}
+        else D.update(mine,{on:true}).catch(fail);
+      }
     }
     drawShared();
   }));
@@ -577,13 +654,17 @@ function onRoom(v){
   if(!v||!v.host){mpEnd(amHost()?'':'The host ended this game.');return}
   if(nowS()-(Number(v.t)||0)>STALE){if(amHost())fb.D.remove(rref()).catch(()=>{});mpEnd('This game ended after 2 hours without a roll.');return}
   room=v;mp.role=v.host===fb.uid?'host':'player';
-  const mine=v.players?.[fb.uid];if(mine)me.d=mine.d|0;
-  if(amHost()&&online&&v.hon!==true)upd({hon:true});
+  const mine=v.players?.[fb.uid];
+  if(!amHost()){
+    if(mine&&mine.d!==undefined){sawMe=true;me.d=mine.d|0;me.fin=!!mine.fin;me.s=mine.s|0}
+    else if(sawMe&&online){fb.D.remove(rref('players/'+fb.uid)).catch(()=>{});mpEnd('The host took you out of this game.');return}
+  }
+  if(amHost()&&online&&!v.closed&&v.hon!==true)upd({hon:true});
   const n=v.n|0,tag=mp.code+':'+n,gg=v.g||1;
   // A new game at the table (or joining one): start an empty board. Joining after the first roll sits out until the next game.
   if(seenG!==gg){
-    seenG=gg;myG=amHost()||n===0?gg:0;g=blank();g.tn=null;
-    me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false});
+    seenG=gg;peek=cardView=false;myG=amHost()||n===0?gg:0;g=blank();g.tn=null;
+    me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false,s:0});
     saveR();render();
   }
   // A new roll: a finished turn left un-Done (the host rolled anyway) still counts; an unfinished one is dropped.
@@ -597,15 +678,19 @@ function onRoom(v){
     // A roll you have not seen yet lands in the order it was rolled; one you already arranged keeps your order.
     if(lastN!==null)rollTo(v.f);else if(seen!==tag){dice=v.f.slice();saveDice();drawDice()}
   }
-  if(lastN!==null&&n!==lastN&&!amHost())navigator.vibrate?.(30);
+  if(lastN!==null&&n!==lastN){peek=false;if(!amHost())navigator.vibrate?.(30)}
   lastN=n;try{localStorage.setItem(NKEY,tag)}catch(e){}
-  drawShared();
+  // The last player finishing, or the host leaving, brings everyone back to the results.
+  const fin=!!v.closed||gameOver();
+  if(fin&&!wasFinal){peek=cardView=false}
+  wasFinal=fin;
+  showEmo(v);mpSync();drawShared();
 }
 setInterval(()=>{if(room)onRoom(room)},60000);
 function mpEnd(msg){
   for(const u of subs)u();subs=[];
   if(fb&&mp){fb.D.onDisconnect(amHost()?rref('hon'):rref('players/'+fb.uid)).cancel().catch(()=>{})}
-  mp=null;room=null;lastN=null;online=false;g.seq=[];g.last=null;g.sd=false;g.tf=null;
+  mp=null;room=null;lastN=null;online=false;peek=cardView=false;$('etray').classList.remove('show');g.seq=[];g.last=null;g.sd=false;g.tf=null;
   try{localStorage.removeItem(RKEY)}catch(e){}
   if(!$('mpd').classList.contains('show'))close();
   drawShared();render();
@@ -615,8 +700,12 @@ async function leave(){
   if(!mp)return;
   if(fb&&room){
     try{
-      await fb.D.onDisconnect(amHost()?rref('hon'):rref('players/'+fb.uid)).cancel();
-      await fb.D.remove(amHost()?rref():rref('players/'+fb.uid));
+      // A host who leaves once a game has started closes it but keeps the results; so does a player who has finished.
+      const D=fb.D,p=rref('players/'+fb.uid);
+      const go=[D.onDisconnect(amHost()?rref('hon'):p).cancel(),
+        amHost()?(curN()>0?D.update(rref(),{closed:true,hon:false}):D.remove(rref())):ended()&&!spect()&&!room.closed?D.update(p,{on:false,left:true}):room.closed?D.update(p,{on:false}):D.remove(p)];
+      // Offline these never finish, so don't keep anyone waiting.
+      await Promise.race([Promise.all(go),new Promise(r=>setTimeout(r,2500))]);
     }catch(e){console.warn(e)}
   }
   mpEnd('');
@@ -624,13 +713,14 @@ async function leave(){
 // Keep the database in step with this scorecard: a finished game counts as done from then on.
 function mpSync(){
   if(!mp||!room||!fb)return drawAct();
-  const f=ended();
-  if(amHost()){if(!!room.hf!==f)upd({hf:f})}
-  else if(me.fin!==f&&online)setMe({fin:f});
+  const f=ended(),s=cardScore();
+  if(room.closed||seenG!==G());
+  else if(amHost()){if(!!room.hf!==f||(room.hs|0)!==s)upd({hf:f,hs:s})}
+  else if(sawMe&&online&&!spect()&&(me.fin!==f||me.s!==s))setMe({fin:f,s});
   drawAct();
 }
 function hostRoll(){
-  if(!amHost()||!room)return;
+  if(!amHost()||!room||room.closed)return;
   const o={n:curN()+1,t:ts()};
   if(room.mode!=='table')o.f=dice.map(rnd);
   upd(o);
@@ -662,33 +752,34 @@ function soloAct(){
 function mpAct(){
   if(!room)return;
   const n=curN();
+  if(room.closed||gameOver()||(ended()&&!amHost())){cardView=false;drawAct();return}
   if(amHost()){
     const t=tally();
-    if(gameOver())return;
     if(t.done===t.all)hostRoll();
-    else if(hostDone()){$('wt').textContent=`Waiting on ${t.all-t.done} ${t.all-t.done===1?'player':'players'}`;$('wno').hidden=!!room.hf;$('wd').classList.add('show');$('wx').focus()}
+    else if(hostDone()){$('wt').textContent='Waiting on '+list(others().filter(x=>!x.fin&&(x.d|0)!==n).map(nameOf));$('wno').hidden=!!room.hf;$('wd').classList.add('show');$('wx').focus()}
     else if(tryDone())upd({hd:n,t:ts()});
   }else{
-    if(!n||ended()||spect()||gameOver())return;
+    if(!n||spect())return;
     if((me.d|0)===n){undoDone();setMe({d:0})}
     else if(tryDone())setMe({d:n});
   }
 }
-function drawAct(){
+function drawAct(){drawBtn();drawWait()}
+function drawBtn(){
   const b=$('undo');b.disabled=false;
   const set=(t,c,off)=>{b.textContent=t;b.className=c;b.disabled=!!off};
   if(!mp)return ended()?set('Game Over','over',1):g.sd?set('Done ✓','go'):set('Done','blk');
   if(!room)return set(online||!fb?'Joining…':'Offline','blk',1);
   const n=curN();
   if(spect())return set('Next game','fin',1);
-  if(gameOver())return set('Game Over','over',1);
+  if(room.closed||gameOver())return set('Results','over');
   // Everyone sees how many are done this roll, the host and finished players included, once anyone is.
   const t=tally(),c=t.done?` ${t.done}/${t.all}`:'';
   if(amHost()){
     if(t.done===t.all)set('Roll!','go');
     else if(hostDone())set('Waiting'+c,'wait');
     else set('Done'+c,'blk');
-  }else if(ended())set('Finished','fin',1);
+  }else if(ended())set('Standings','fin');
   else if(!n)set('Done','blk',1);
   else if((me.d|0)===n)set('Done ✓'+c,'go');
   else set('Done'+c,'blk');
@@ -709,9 +800,109 @@ function drawShared(){
   $('new').classList.toggle('pri',!mp||(amHost()&&gameOver()));
   $('new').disabled=!!mp&&!amHost();
   $('mp').style.color=mp?'var(--grn)':'';
+  $('emo').hidden=!mp||!room||!!room.closed;
   if($('mpd').classList.contains('show'))fillMp();
   drawAct();
 }
+
+// ---- The waiting room: lobby, standings, final results ----
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const waitOn=()=>!!mp&&!!room&&(curN()===0||spect()||peek||(!cardView&&(ended()||!!room.closed)));
+// Buttons that need a second tap: the first one asks, for 4 seconds.
+let armed='',armW=0;
+function twice(k,fn){
+  clearTimeout(armW);
+  if(armed===k){armed='';fn();drawAct();return}
+  armed=k;armW=setTimeout(()=>{armed='';drawAct()},4000);drawAct();
+}
+function drawWait(){
+  const w=$('wr'),on=waitOn(),was=w.classList.contains('show');
+  w.classList.toggle('show',on);document.querySelector('main').inert=on;
+  if(!on){armed='';return}
+  const lobby=curN()===0,over=gameOver(),shut=!!room.closed,sp=spect(),host=amHost(),mine=ended()&&!sp&&!lobby;
+  const all=[hostRow(),...others().sort((a,b)=>(a.j||0)-(b.j||0))];
+  const fin=all.filter(x=>x.fin).sort((a,b)=>(b.s|0)-(a.s|0)),out=all.filter(x=>!x.fin).sort((a,b)=>(b.s|0)-(a.s|0));
+  const rank=x=>1+fin.filter(y=>(y.s|0)>(x.s|0)).length;
+  const put=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
+  put('wrt',lobby?'Join with code':over?'Final results':shut?'Game ended':sp?'Next game starts soon':'Standings');
+  $('wcode').hidden=!lobby;put('wcode',mp.code);
+  const win=fin.filter(x=>rank(x)===1).map(nameOf),late=sitting().map(nameOf);
+  let t;
+  if(lobby)t=!online?'Reconnecting…':host?(all.length===1?'Waiting for players to join.':`${all.length} players are in. Start when everyone is here.`):`${all.length} players are in. Waiting for ${nameOf(hostRow())} to start.`;
+  else{
+    t=over?(win.length>1?`${list(win)} tie for first!`:`${win[0]} wins!`):shut?'The host ended this game early.':sp?`This game is under way. You'll join when ${nameOf(hostRow())} starts the next one.`:`${fin.length} of ${all.length} finished.`;
+    if(over)t+=shut?' The host has left, so this was the last game.':host?'':` Waiting for ${nameOf(hostRow())} to start a new game.`;
+    if(late.length&&!sp&&!shut)t+=` Joining the next game: ${list(late)}.`;
+    if(!online&&!shut)t+=' Reconnecting…';
+  }
+  put('wsub',t);
+  const v=mine?Object.values(loadStats()).filter(Number.isFinite):[];
+  $('wst').hidden=!v.length;
+  if(v.length)for(const [id,x] of [['wbest',Math.max(...v)],['wworst',Math.min(...v)],['wavg',Math.round(v.reduce((a,b)=>a+b,0)/v.length)]]){put(id,fmt(x));$(id).className=cls(x)}
+  const m=$('wmain'),ty=tally();
+  m.hidden=!host||shut||!(lobby||over||mine);
+  m.disabled=lobby&&(all.length<2||!online);
+  put('wmain',lobby?'Start':over?'New game':ty.done===ty.all?'Roll!':`Waiting ${ty.done}/${ty.all}`);
+  m.classList.toggle('wait',!lobby&&!over&&ty.done!==ty.all);
+  $('wcard').hidden=lobby||sp;put('wcard',mine?'View my card':'Back to my card');
+  const lv=host&&!over&&!shut?'End game for everyone':'Leave game';
+  put('wleave',armed==='leave'?'Tap again to '+lv.toLowerCase():lv);$('wleave').classList.toggle('arm',armed==='leave');
+  // The list. Names come from other phones, so they only ever go in as text.
+  const rows=(lobby?all:[...fin,...out]).map(x=>{
+    const tags=[x.u===fb.uid?'you':'',x.host?'host':'',!lobby&&!x.fin?(shut?'not finished':'still playing'):'',x.left?'left':x.on===false?'away':''].filter(Boolean).join(' · ');
+    return {u:x.u,rk:lobby?'':x.fin?String(rank(x)):'–',nm:nameOf(x),tags,s:lobby?null:x.s|0,out:!lobby&&!x.fin,top:over&&rank(x)===1,rm:host&&!x.host&&!shut&&!x.fin?(armed===x.u?'Tap to remove':'Remove'):''};
+  }),key=JSON.stringify(rows);
+  if(drawWait.key!==key){
+    drawWait.key=key;
+    const foc=document.activeElement?.dataset?.rm,mk=(tag,c,txt)=>{const e=document.createElement(tag);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
+    $('wlist').replaceChildren(...rows.map(x=>{
+      const li=mk('li',(x.out?'out ':'')+(x.top?'top':'')),nm=mk('div','nm');
+      if(x.rk)li.append(mk('span','rk',x.rk));
+      nm.append(mk('b','',x.nm));if(x.tags)nm.append(mk('small','',x.tags));li.append(nm);
+      if(x.rm){const b=mk('button','rm'+(armed===x.u?' arm':''),x.rm);b.type='button';b.dataset.rm=x.u;b.setAttribute('aria-label',`${x.rm}: ${x.nm}`);li.append(b)}
+      if(x.s!==null)li.append(mk('span','pt '+cls(x.s),fmt(x.s)));
+      return li}));
+    if(foc)[...$('wlist').querySelectorAll('[data-rm]')].find(b=>b.dataset.rm===foc)?.focus();
+  }
+  if(!was){$('mpd').classList.remove('show');$('pick').classList.remove('show');$('wrt').focus()}
+}
+$('wmain').addEventListener('click',()=>{if(!room)return;if(curN()===0)hostRoll();else if(gameOver())$('new').click();else mpAct()});
+$('wcard').addEventListener('click',()=>{peek=false;cardView=true;drawAct()});
+$('wleave').addEventListener('click',()=>twice('leave',leave));
+$('wlist').addEventListener('click',e=>{const u=e.target.closest('[data-rm]')?.dataset.rm;if(u)twice(u,()=>fb.D.remove(rref('players/'+u)).catch(fail))});
+
+// ---- Emoji: the number of one of these goes to everyone and floats up their screen ----
+const EMO=['🎉','😂','😭','😱','🔥','🎲','👏','⏰'];
+$('etray').innerHTML=EMO.map((e,i)=>`<button type="button" data-e="${i}" aria-label="Send ${e}">${e}</button>`).join('');
+// emoSeen: the last one seen from each player; null until the first look, so old ones don't replay.
+let emoSeen=null;
+function showEmo(v){
+  const first=!emoSeen;emoSeen=emoSeen||{};
+  for(const [u,p] of Object.entries(v.players||{})){
+    const e=p?.e;if(!e||emoSeen[u]===e.k)continue;
+    emoSeen[u]=e.k;
+    if(!first&&EMO[e.i]&&Math.abs(nowS()-(Number(e.t)||0))<10000)floatEmo(EMO[e.i],u===v.host?nameOf(hostRow()):nameOf(p));
+  }
+}
+function floatEmo(x,who){
+  const d=document.createElement('div'),n=document.createElement('small');
+  d.textContent=x;n.textContent=who;d.append(n);d.style.left=8+Math.random()*72+'%';
+  $('fly').append(d);setTimeout(()=>d.remove(),3500);
+}
+const emoBtns=document.querySelectorAll('.emob'),emoShut=()=>$('etray').classList.remove('show');
+for(const b of emoBtns)b.addEventListener('click',()=>{
+  const t=$('etray');if(t.classList.contains('show')){emoShut();return}
+  const q=b.getBoundingClientRect();t.classList.add('show');
+  t.style.top=q.bottom+6+'px';t.style.left=Math.max(8,Math.min(q.right-t.offsetWidth,innerWidth-t.offsetWidth-8))+'px';
+});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.etray,.emob'))emoShut()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')emoShut()});
+$('etray').addEventListener('click',e=>{
+  const b=e.target.closest('[data-e]');if(!b||!mp||!room||room.closed)return;
+  emoShut();
+  fb.D.update(rref('players/'+fb.uid),{e:{i:+b.dataset.e,k:uid(),t:ts()}}).catch(fail);
+  for(const x of emoBtns)x.disabled=true;setTimeout(()=>{for(const x of emoBtns)x.disabled=false},1500);
+});
 
 // The Play together popup
 function fillMp(){
@@ -726,15 +917,19 @@ function fillMp(){
 function openMp(){
   $('mperr').textContent='';fillMp();
   $('mpd').classList.add('show');
-  (mp?$('mpx'):$('hdig')).focus();
+  if(!mp)$('pname').value=myName;
+  (mp?$('mpx'):myName?$('hdig'):$('pname')).focus();
 }
-const busy=on=>{for(const id of ['hdig','htab','jcode'])$(id).disabled=on;$('jf').querySelector('button').disabled=on};
+const busy=on=>{for(const id of ['hdig','htab','jcode','pname'])$(id).disabled=on;$('jf').querySelector('button').disabled=on};
 async function go(opts){
+  const nm=$('pname').value.trim().slice(0,14);
+  if(!nm){$('mperr').textContent='Enter your name first, so everyone knows who you are.';$('pname').focus();return}
+  myName=nm;try{localStorage.setItem(NMKEY,nm)}catch(e){}
   $('mperr').textContent='';busy(true);
-  try{await enter(opts);busy(false);openMp()}
+  try{await enter(opts);busy(false);close()}
   catch(e){busy(false);$('mperr').textContent=/fetch|import|network|offline/i.test(String(e?.message))?'Could not reach the game server. Check your internet connection.':(e?.message||'Something went wrong. Try again.')}
 }
-$('mp').addEventListener('click',openMp);
+$('mp').addEventListener('click',()=>{if(mp&&room){peek=true;drawAct()}else openMp()});
 $('mpx').addEventListener('click',close);
 $('hdig').addEventListener('click',()=>go({mode:'digital'}));
 $('htab').addEventListener('click',()=>go({mode:'table'}));
