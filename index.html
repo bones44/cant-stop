@@ -189,8 +189,8 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .etray{position:fixed;z-index:6;display:none;grid-template-columns:repeat(5,48px);gap:4px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);box-shadow:0 8px 24px rgb(0 0 0/.25)}
 .etray.show{display:grid}
 .etray button{height:48px;padding:0;border:0;border-radius:10px;background:none;font-size:28px;line-height:1}
-.pair{display:block;height:.8em;margin:.15em auto}
-.etray .pair{height:21px;margin:0 auto}
+.pair{display:block;height:1em;margin:.05em auto}
+.etray .pair{height:33px;margin:0 auto}
 .emob:disabled{opacity:.35}
 .fly{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
 .fly div{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;font-size:clamp(40px,13vh,64px);line-height:1.1;opacity:0;animation:fade 3s ease-out}
@@ -227,7 +227,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Drag a die to move it; double-tapping also rolls. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v15</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v16</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -890,12 +890,14 @@ $('wleave').addEventListener('click',()=>twice('leave',leave));
 $('wlist').addEventListener('click',e=>{const u=e.target.closest('[data-rm]')?.dataset.rm;if(u)twice(u,()=>fb.D.remove(rref('players/'+u)).catch(fail))});
 
 // ---- Emoji: the number of one of these goes to everyone and floats up their screen ----
-// Phones send the position in this list, so only ever add to the end. Pairs of numbers are drawn as two dice.
-const EMO=['🎉','😂','😭','😱','🔥','🎲','👏','⏰','😏','😠','💀',[6,6],[6,7]];
-const EPIP=[[8,8],[22,8],[8,15],[22,15],[8,22],[22,22]];
-const emoPic=x=>typeof x==='string'?x:`<svg class="pair" viewBox="0 0 63 30" aria-hidden="true">${x.map((n,i)=>`<g transform="translate(${i*33})"><rect x="1.5" y="1.5" width="27" height="27" rx="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>${(n===7?[...EPIP,[15,15]]:EPIP).map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.7" fill="var(--ink)"/>`).join('')}</g>`).join('')}</svg>`;
-const emoName=x=>typeof x==='string'?x:`dice ${x.join(' and ')}`;
-$('etray').innerHTML=EMO.map((e,i)=>`<button type="button" data-e="${i}" aria-label="Send ${emoName(e)}">${emoPic(e)}</button>`).join('');
+// Phones send the position in this list, so only ever add to the end; null is a retired one. 'D66' is drawn: two 3D dice, sixes up.
+const EMO=['🎉','😂','😭','😱','🔥','🎲','👏','⏰','😏','😠','💀','D66',null,'🙏'];
+const face=(n,m,c)=>`<g transform="matrix(${m.map(v=>v/30).slice(0,4)},${m[4]},${m[5]})"><rect width="30" height="30" rx="3" fill="${c}" stroke="${c}" stroke-width="2"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#1b181e"/>`).join('')}</g>`;
+// One die seen from above a corner: top, left and right faces on a dark rounded outline.
+const cube=(x,y,l,r)=>`<g transform="translate(${x} ${y})"><path d="M0 0 14 9V22L0 31-14 22V9Z" fill="#8f8794" stroke="#5d5563" stroke-width="3" stroke-linejoin="round"/>${face(l,[14,9,0,13,-14,9],'#ddd7e0')}${face(r,[14,-9,0,13,0,18],'#bdb5c2')}${face(6,[14,9,-14,9,0,0],'#ffffff')}</g>`;
+const emoPic=x=>x==='D66'?`<svg class="pair" viewBox="0 0 56 41" aria-hidden="true">${cube(16,2,3,2)}${cube(40,8,2,4)}</svg>`:x;
+const emoName=x=>x==='D66'?'two sixes':x;
+$('etray').innerHTML=EMO.map((e,i)=>e&&`<button type="button" data-e="${i}" aria-label="Send ${emoName(e)}">${emoPic(e)}</button>`).filter(Boolean).join('');
 // emoSeen: the last one seen from each player; null until the first look, so old ones don't replay.
 let emoSeen=null;
 function showEmo(v){
@@ -908,7 +910,7 @@ function showEmo(v){
 }
 function floatEmo(x,who){
   const d=document.createElement('div'),n=document.createElement('small');
-  d.innerHTML=emoPic(x);n.textContent=who;d.append(n);d.style.left=8+Math.random()*(typeof x==='string'?72:54)+'%';
+  d.innerHTML=emoPic(x);n.textContent=who;d.append(n);d.style.left=8+Math.random()*(x==='D66'?60:72)+'%';
   $('fly').append(d);setTimeout(()=>d.remove(),3500);
 }
 const emoBtns=document.querySelectorAll('.emob'),emoShut=()=>$('etray').classList.remove('show');
