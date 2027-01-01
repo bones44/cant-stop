@@ -86,6 +86,9 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 @media(prefers-reduced-motion:no-preference){.bx.bad.pulse{position:relative;z-index:2;animation:pulse .42s ease-in-out 2}@keyframes pulse{50%{transform:scale(1.35)}}}
 @media(prefers-reduced-motion:reduce){.bx.bad.pulse{outline:3px solid var(--ambl);outline-offset:1px}}
 .hb{flex:none;display:flex;gap:2px;margin-right:-4px}.hb .sbtn{margin:0}
+/* narrow sideways phones: slimmer icons, so the title keeps to two lines beside four of them */
+@media (orientation:landscape) and (max-width:900px){.card h1{gap:4px}.hb{gap:0}.hb .sbtn{width:27px;padding:5px 3px}}
+#snd[aria-pressed=true] .w0,#snd[aria-pressed=false] .w1{display:none}
 .fold{display:inline-flex;align-items:center;gap:3px;padding:2px 6px 2px 0;margin:-2px 0;border:0;background:none;font:inherit;color:inherit;min-height:0}
 .fold svg{width:12px;height:12px;transition:transform .15s}
 .side.folded .fold svg{transform:rotate(-90deg)}
@@ -155,6 +158,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .wr.show{display:grid;grid-template-columns:minmax(220px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(14px,3vw,36px);justify-content:center}
 .wrl{display:flex;flex-direction:column;overflow-y:auto}
 .wrt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wrt .sbtn{margin:0}
 .wrt h2{margin:0;color:var(--red);font-weight:900;font-size:clamp(22px,6.5vh,34px);line-height:1.1;letter-spacing:-.01em;outline:none}
 .wcode{margin:6px 0 0;font-weight:900;font-size:clamp(48px,19vh,92px);line-height:1;letter-spacing:.08em}
 .wsub{margin:6px 0 10px;font-size:15px;color:var(--soft)}
@@ -171,6 +175,8 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 .wlist .nm{flex:1;line-height:1.2}
 .wlist .nm b{display:block;font-weight:900;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wlist .nm small{font-size:13px;color:var(--soft)}
+button.nm{align-self:stretch;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.wlist .vh{display:inline-block;font-size:13px;color:var(--soft);text-decoration:underline;text-underline-offset:2px}.wlist small+.vh{margin-left:8px}
 .wlist .pt{flex:none;font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}
 .wlist .out .rk,.wlist .out .pt{font-size:18px;opacity:.7}
 .wlist .top{background:var(--mint)}
@@ -181,6 +187,17 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
   .wcode{font-size:72px}.wrt h2{font-size:30px}
 }
 @media (min-width:900px) and (min-height:560px){.wr.show{grid-template-columns:360px minmax(0,560px);padding:48px}}
+/* someone else's card, over the scoreboard: greyed, and nothing but the way back can be tapped */
+.vw{position:fixed;inset:0;z-index:4;display:none;overflow-y:auto;background:var(--dim);--dim:light-dark(#e4e1e6,#2a272d)}
+.vw.show{display:block}
+.vw .card,.vw .side>.tot{background:var(--dim)}
+.vw .sums,.vw .dis{filter:grayscale(.55);opacity:.72}
+.vw .tot{filter:grayscale(.35)}
+.vw h1 span{overflow-wrap:anywhere}
+.vw h1 small{display:block;margin-top:3px;font-size:13px;font-weight:700;letter-spacing:0;color:var(--soft)}
+.vw .acts button{min-height:48px}
+@media (orientation:portrait) and (max-width:700px){.vw .side>.acts{order:-1}}
+@media (min-width:900px) and (min-height:560px){.vw.show{display:grid;place-items:center;padding:24px;background:var(--table)}}
 /* emoji: a small tray, and the ones floating up the screen */
 .etray{position:fixed;z-index:6;display:none;grid-template-columns:repeat(5,48px);gap:4px;padding:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);box-shadow:0 8px 24px rgb(0 0 0/.25)}
 .etray.show{display:grid}
@@ -212,7 +229,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
 <main class="card">
   <section class="sums" id="pad" aria-label="Sum rows"></section>
   <aside class="side">
-    <h1><span>Can't Stop Express</span><span class="hb"><button id="emo" class="sbtn emob" type="button" aria-label="Send an emoji" title="Send an emoji" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.3v.4M15 9.3v.4"/></svg></button><button id="mp" class="sbtn" type="button" aria-label="Play together" title="Play together"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.8 3 5.7"/></svg></button><button id="stats" class="sbtn" type="button" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6M3 21h18"/></svg></button></span></h1>
+    <h1><span>Can't Stop Express</span><span class="hb"><button id="emo" class="sbtn emob" type="button" aria-label="Send an emoji" title="Send an emoji" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.2c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4M9 9.3v.4M15 9.3v.4"/></svg></button><button id="mp" class="sbtn" type="button" aria-label="Play together" title="Play together"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2M18 14.3c1.8.8 3 2.8 3 5.7"/></svg></button><button id="snd" class="sbtn" type="button" aria-label="Dice sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5Z"/><path class="w1" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="w0" d="m16 9.5 5 5m0-5-5 5"/></svg></button><button id="stats" class="sbtn" type="button" aria-label="Your stats" title="Your stats"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-6M3 21h18"/></svg></button></span></h1>
     <p class="tip">Turn your phone sideways to see the whole card at once.</p>
     <div>
       <p class="lbl"><span>Discards</span><span>8th mark ends the game</span></p>
@@ -223,7 +240,7 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
       <p class="lbl"><button id="fold" class="fold" type="button" aria-expanded="true" aria-controls="dice"><span id="dname">Dice</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="dhint" aria-live="polite"></span></p>
       <div class="dice" id="dice" role="group" aria-label="Dice. Drag a die to move it; double-tapping also rolls. With a keyboard, Enter rolls and the arrow keys move the focused die."></div>
     </div>
-    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v16 test</small></span><b id="total">0</b></div>
+    <div class="tot nil" id="totbox" aria-live="polite"><span><span id="tlbl">Total</span><small class="ver">v17 test</small></span><b id="total">0</b></div>
   </aside>
 </main>
 
@@ -238,6 +255,17 @@ h1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:
     <div class="wbtn"><button id="wmain" class="big1" type="button"></button><button id="wcard" type="button"></button><button id="wleave" type="button"></button></div>
   </div>
   <ol class="wlist" id="wlist"></ol>
+</div>
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-labelledby="vnm">
+  <div class="card">
+    <section class="sums" id="vpad" aria-label="Sum rows"></section>
+    <aside class="side">
+      <h1><span><span id="vnm"></span><small id="vtag"></small></span></h1>
+      <div><p class="lbl"><span>Discards</span></p><div class="dis" id="vdis"></div></div>
+      <div class="tot" id="vbox"><span id="vlbl">Total</span><b id="vtot">0</b></div>
+      <div class="acts"><button id="vback" class="blk" type="button">Back to scoreboard</button></div>
+    </aside>
+  </div>
 </div>
 <div class="etray" id="etray" role="group" aria-label="Choose an emoji"></div>
 <div class="fly" id="fly" aria-hidden="true"></div>
@@ -293,7 +321,8 @@ const loadStats=()=>{try{const s=JSON.parse(localStorage.getItem(SKEY));return s
 const blank=()=>({id:uid(),marks:Object.fromEntries(SUMS.map(s=>[s,0])),dis:[{f:0,n:0},{f:0,n:0},{f:0,n:0}],sample:false});
 const sample=()=>{const g=blank();Object.assign(g.marks,{3:1,4:3,5:6,6:7,7:5,8:8,9:4,10:2});g.dis=[{f:1,n:5},{f:6,n:3},{f:0,n:0}];g.sample=true;g.id=null;return g};
 let g,lastT=null,pickIdx=-1,wasOver=null,PM={};
-const score=s=>{const n=g.marks[s]+(PM[s]||0);return n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s]};
+const pts=(s,n)=>n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s];
+const score=s=>pts(s,g.marks[s]+(PM[s]||0));
 const fmt=v=>v<0?'−'+Math.abs(v):v>0?'+'+v:'0';
 const cls=v=>v<0?'neg':v>0?'pos':'nil';
 const ended=()=>g.dis.some(d=>d.f&&d.n>=8);
@@ -358,23 +387,25 @@ function commitTurn(){
 function newTurn(){if(!mp&&g.sd){g.sd=false;g.last=null;g.tf=null}g.sample=false}
 function dropLast(pred){const q=T();for(let k=q.length-1;k>=0;k--)if(pred(q[k])){q.splice(k,1);return}}
 
+// Box classes: committed marks 'on'; this turn's 'on pd'; the last ones that don't fit also 'bad'.
+const kind=(i,n,p,b)=>i<n?' on':i<n+p?(i>=n+p-b?' on pd bad':' on pd'):'';
+const padHTML=(marks,pm={},bs={})=>`<div class="row hd"><span></span><span class="pv">pts</span><div class="hz"><span class="a">−200</span><span>0</span><span class="c">points</span></div><span class="sc nil" style="font-size:12px">row</span></div>`+SUMS.map(s=>{
+    const n=marks[s],p=pm[s]||0,e=n+p,v=pts(s,e);
+    const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s',c=kind(i,n,p,bs[s]||0);
+      return `<button type="button" class="bx ${k}${c}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':c?', marked':''}"></button>`}).join('');
+    return `<div class="row${e>=6?' hot':''}"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${e?fmt(v):'–'}</div></div>`}).join('');
+const disHTML=(dis,pd=[0,0,0],pf=[0,0,0],bd=[0,0,0])=>dis.map((d,j)=>{
+    const f=d.f||pf[j];
+    const bx=Array.from({length:8},(_,i)=>{const c=kind(i,d.n,pd[j],bd[j]);return `<button type="button" class="bx${c}" data-d="${j}" data-i="${i+1}" ${f?'':'disabled'} aria-label="Discard ${f||'not chosen'}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':''}"></button>`}).join('');
+    return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${f?'Discard number '+f+', change':'Choose discard number'}">${die(f)}</button><div class="dbx">${bx}</div></div>`}).join('');
+
 function render(){
   const {pm,pd,pf}=pend();PM=pm;
   const info=T().length?judge(T(),g.tf):{bad:new Set()};
   const bs={},bd=[0,0,0];
   T().forEach((e,i)=>{if(info.bad.has(i)){if(isD(e))bd[e.j]++;else bs[e.s]=(bs[e.s]||0)+1}});
-  // Box classes: committed marks 'on'; this turn's 'on pd'; the last ones that don't fit also 'bad'.
-  const kind=(i,n,p,b)=>i<n?' on':i<n+p?(i>=n+p-b?' on pd bad':' on pd'):'';
-  const head=`<div class="row hd"><span></span><span class="pv">pts</span><div class="hz"><span class="a">−200</span><span>0</span><span class="c">points</span></div><span class="sc nil" style="font-size:12px">row</span></div>`;
-  $('pad').innerHTML=head+SUMS.map(s=>{
-    const n=g.marks[s],p=pm[s]||0,e=n+p,v=score(s);
-    const bx=Array.from({length:10},(_,i)=>{const k=i<4?'p':i===4?'z':'s',c=kind(i,n,p,bs[s]||0);
-      return `<button type="button" class="bx ${k}${c}" data-s="${s}" data-i="${i+1}" aria-label="Sum ${s}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':c?', marked':''}"></button>`}).join('');
-    return `<div class="row${e>=6?' hot':''}"><div class="sn">${s}</div><div class="pv">${VAL[s]}</div><div class="bxs">${bx}</div><div class="sc ${cls(v)}">${e?fmt(v):'–'}</div></div>`}).join('');
-  $('dis').innerHTML=g.dis.map((d,j)=>{
-    const f=d.f||pf[j];
-    const bx=Array.from({length:8},(_,i)=>{const c=kind(i,d.n,pd[j],bd[j]);return `<button type="button" class="bx${c}" data-d="${j}" data-i="${i+1}" ${f?'':'disabled'} aria-label="Discard ${f||'not chosen'}, box ${i+1}${c.includes('bad')?', does not fit the dice':c.includes('pd')?', this turn':''}"></button>`}).join('');
-    return `<div class="drow${d.n>=8?' full':''}"><button type="button" class="die" data-pick="${j}" aria-label="${f?'Discard number '+f+', change':'Choose discard number'}">${die(f)}</button><div class="dbx">${bx}</div></div>`}).join('');
+  $('pad').innerHTML=padHTML(g.marks,pm,bs);
+  $('dis').innerHTML=disHTML(g.dis,pd,pf,bd);
   const t=SUMS.reduce((a,s)=>a+score(s),0);
   const box=$('totbox');
   $('total').textContent=t>0?'+'+t:t<0?'−'+Math.abs(t):'0';
@@ -460,9 +491,56 @@ $('new').addEventListener('click',()=>{
   $('dlg').classList.add('show');
 });
 $('no').addEventListener('click',close);
-$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,hs:0,t:ts()});return}g=blank();clearDice();close();render()});
+$('yes').addEventListener('click',()=>{if(mp){close();if(amHost()&&room)upd({g:G()+1,n:0,f:null,hd:0,hf:false,hs:0,hc:null,t:ts()});return}g=blank();clearDice();close();render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 for(const d of document.querySelectorAll('.dlg'))d.addEventListener('click',e=>{if(e.target===d)close()});
+
+// ---- Dice sound: made up fresh for each roll, so there is no file to load ----
+const AKEY='cse-test-sound-v1';
+let sound=true,ac=null;try{sound=localStorage.getItem(AKEY)!=='0'}catch(e){}
+// Phones allow sound only after a tap, and may stop it while the app is away, so every tap makes sure it is running.
+function wake(){
+  if(!sound)return;
+  try{
+    if(!ac){
+      const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+      // Play alongside music instead of stopping it, where the phone lets us choose.
+      try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+      ac=new C();
+    }
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+  }catch(e){}
+}
+for(const k of ['pointerdown','pointerup','click','keydown'])document.addEventListener(k,wake,true);
+// One clack: a click of noise and a few high tones that die away fast; landings add a low knock on the table.
+function clack(d,sr,at,vol,land){
+  const o=Math.floor(at*sr),len=Math.floor((land?.11:.045)*sr),k=.85+Math.random()*.4,f=[1900*k,3100*k,4700*k].map(x=>x*2*Math.PI/sr),low=(170+Math.random()*70)*2*Math.PI/sr;
+  for(let i=0;i<len&&o+i<d.length;i++){
+    const s=i/sr;
+    d[o+i]+=vol*((Math.random()*2-1)*.7*Math.exp(-s*420)+(Math.sin(i*f[0])*.5+Math.sin(i*f[1])*.35+Math.sin(i*f[2])*.2)*Math.exp(-s*170)+(land?Math.sin(i*low)*.7*Math.exp(-s*45):0));
+  }
+}
+function rattle(sr){
+  const d=new Float32Array(Math.floor(sr*.85));
+  for(let s=0;s<.4;s+=.022+Math.random()*.03)clack(d,sr,s,.25+Math.random()*.3,false);
+  for(let i=0;i<5;i++){const s=.4+i*.045+Math.random()*.03;clack(d,sr,s,.75+Math.random()*.25,true);clack(d,sr,s+.05+Math.random()*.03,.25,false)}
+  let m=0;for(const x of d)m=Math.max(m,Math.abs(x));
+  for(let i=0;i<d.length;i++)d[i]*=.7/m;
+  return d;
+}
+function rollSound(){
+  if(!sound||!ac||document.hidden)return;
+  const t0=Date.now(),play=()=>{
+    // If the phone only now allows sound, a roll from a while ago stays silent.
+    if(!sound||Date.now()-t0>400)return;
+    const d=rattle(ac.sampleRate),b=ac.createBuffer(1,d.length,ac.sampleRate),s=ac.createBufferSource();
+    b.getChannelData(0).set(d);s.buffer=b;s.connect(ac.destination);s.start();
+  };
+  try{if(ac.state==='running')play();else ac.resume().then(play).catch(()=>{})}catch(e){}
+}
+function drawSnd(){const b=$('snd');b.setAttribute('aria-pressed',String(sound));b.title=sound?'Dice sound is on':'Dice sound is off'}
+$('snd').addEventListener('click',()=>{sound=!sound;try{localStorage.setItem(AKEY,sound?'1':'0')}catch(e){}drawSnd();if(sound){wake();rollSound()}});
+drawSnd();
 
 // ---- Dice: kept apart from the scorecard; only a roll's faces are kept with the turn ----
 const DKEY='cse-test-dice-v1',tray=$('dice');
@@ -478,7 +556,7 @@ const rnd=()=>1+Math.floor(Math.random()*6);
 function rollTo(fin){
   if(rolling){clearInterval(rolling);rolling=0}
   if(drag){drag.el?.classList.remove('drag');drag=null}
-  dice=fin.slice();saveDice();navigator.vibrate?.(12);
+  dice=fin.slice();saveDice();navigator.vibrate?.(12);rollSound();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||tray.offsetParent===null){tray.classList.remove('rolling');drawDice();return}
   let n=0;tray.classList.add('rolling');
   rolling=setInterval(()=>{
@@ -556,7 +634,8 @@ let mp=null,room=null,fb=null,offs=0,online=false,lastN=null,subs=[],me={d:0,fin
 // Players: nm name, s score from finished turns, on false while their phone is away, left once they leave after finishing.
 // The host's own are on the room itself: hnm, hs, hon. closed: the host has left, and the results stay up.
 // fresh: this phone hasn't put itself in the game yet. sawMe: it has, so a missing entry means the host removed it.
-let fresh=false,sawMe=false,peek=false,cardView=false,wasFinal=false;
+// viewU: whose card you are looking at from the scoreboard, if any.
+let viewU='',fresh=false,sawMe=false,peek=false,cardView=false,wasFinal=false;
 const NMKEY='cse-test-name-v1';
 let myName='';try{myName=(localStorage.getItem(NMKEY)||'').slice(0,14)}catch(e){}
 const nameOf=x=>String(x?.nm||'Player').slice(0,14);
@@ -566,10 +645,17 @@ const nowS=()=>Date.now()+offs;
 const G=()=>room?.g||1;
 // Players in this game; anyone waiting for the next game isn't counted.
 const others=()=>room?Object.entries(room.players||{}).filter(([u,v])=>u!==room.host&&v&&v.d!==undefined).map(([u,v])=>({...v,u})).filter(x=>x.pg===undefined||x.pg===G()):[];
-const hostRow=()=>({u:room.host,nm:room.hnm||'Host',s:room.hs|0,fin:!!room.hf,on:room.hon,host:true});
+const hostRow=()=>({u:room.host,nm:room.hnm||'Host',s:room.hs|0,c:room.hc,fin:!!room.hf,on:room.hon,host:true});
 // People who joined after the first roll and are waiting for the next game.
 const sitting=()=>Object.entries(room?.players||{}).filter(([u,v])=>u!==room.host&&v&&v.d!==undefined&&v.pg!==undefined&&v.pg!==G()&&v.on!==false).map(([,v])=>v);
-const cardScore=()=>SUMS.reduce((a,s)=>{const n=g.marks[s];return a+(n===0?0:n<5?-200:(Math.min(n,10)-5)*VAL[s])},0);
+const cardScore=()=>SUMS.reduce((a,s)=>a+pts(s,g.marks[s]),0);
+// A card as the others see it, finished turns only: the eleven rows' marks, then each discard as number:marks.
+const packCard=()=>SUMS.map(s=>g.marks[s]).join(',')+';'+g.dis.map(d=>d.f+':'+d.n).join(',');
+function readCard(c){
+  if(typeof c!=='string'||!/^\d{1,2}(,\d{1,2}){10};[0-6]:[0-8](,[0-6]:[0-8]){2}$/.test(c))return null;
+  const [m,d]=c.split(';'),n=m.split(',').map(x=>Math.min(10,+x));
+  return {marks:Object.fromEntries(SUMS.map((s,i)=>[s,n[i]])),dis:d.split(',').map(x=>({f:+x[0],n:+x[2]}))};
+}
 const spect=()=>!!mp&&!amHost()&&myG!==G();
 const myDone=()=>!!room&&(amHost()?(room.hd|0):(me.d|0))===curN();
 // Can this phone mark boxes right now? Only during a roll, before Done, while still playing.
@@ -655,15 +741,15 @@ function onRoom(v){
   room=v;mp.role=v.host===fb.uid?'host':'player';
   const mine=v.players?.[fb.uid];
   if(!amHost()){
-    if(mine&&mine.d!==undefined){sawMe=true;me.d=mine.d|0;me.fin=!!mine.fin;me.s=mine.s|0}
+    if(mine&&mine.d!==undefined){sawMe=true;me.d=mine.d|0;me.fin=!!mine.fin;me.s=mine.s|0;me.c=mine.c}
     else if(sawMe&&online){fb.D.remove(rref('players/'+fb.uid)).catch(()=>{});mpEnd('The host took you out of this game.');return}
   }
   if(amHost()&&online&&!v.closed&&v.hon!==true)upd({hon:true});
   const n=v.n|0,tag=mp.code+':'+n,gg=v.g||1;
   // A new game at the table (or joining one): start an empty board. Joining after the first roll sits out until the next game.
   if(seenG!==gg){
-    seenG=gg;peek=cardView=false;myG=amHost()||n===0?gg:0;g=blank();g.tn=null;
-    me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false,s:0});
+    seenG=gg;peek=cardView=false;viewU='';myG=amHost()||n===0?gg:0;g=blank();g.tn=null;
+    me.d=0;if(!amHost())setMe({pg:myG,d:0,fin:false,s:0,c:null});
     saveR();render();
   }
   // A new roll: a finished turn left un-Done (the host rolled anyway) still counts; an unfinished one is dropped.
@@ -677,11 +763,12 @@ function onRoom(v){
     // A roll you have not seen yet lands in the order it was rolled; one you already arranged keeps your order.
     if(lastN!==null)rollTo(v.f);else if(seen!==tag){dice=v.f.slice();saveDice();drawDice()}
   }
-  if(lastN!==null&&n!==lastN){peek=false;if(!amHost())navigator.vibrate?.(30)}
+  // A new roll takes you back to your dice, unless your own game is over: then you stay where you are.
+  if(lastN!==null&&n!==lastN){if(!ended())peek=false;if(!amHost())navigator.vibrate?.(30)}
   lastN=n;try{localStorage.setItem(NKEY,tag)}catch(e){}
   // The last player finishing, or the host leaving, brings everyone back to the results.
   const fin=!!v.closed||gameOver();
-  if(fin&&!wasFinal){peek=cardView=false}
+  if(fin&&!wasFinal){peek=cardView=false;viewU=''}
   wasFinal=fin;
   showEmo(v);mpSync();drawShared();
 }
@@ -712,10 +799,10 @@ async function leave(){
 // Keep the database in step with this scorecard: a finished game counts as done from then on.
 function mpSync(){
   if(!mp||!room||!fb)return drawAct();
-  const f=ended(),s=cardScore();
+  const f=ended(),s=cardScore(),c=packCard();
   if(room.closed||seenG!==G());
-  else if(amHost()){if(!!room.hf!==f||(room.hs|0)!==s)upd({hf:f,hs:s})}
-  else if(sawMe&&online&&!spect()&&(me.fin!==f||me.s!==s))setMe({fin:f,s});
+  else if(amHost()){if(!!room.hf!==f||(room.hs|0)!==s||room.hc!==c)upd({hf:f,hs:s,hc:c})}
+  else if(sawMe&&online&&!spect()&&(me.fin!==f||me.s!==s||me.c!==c))setMe({fin:f,s,c});
   drawAct();
 }
 function hostRoll(){
@@ -832,7 +919,7 @@ function twice(k,fn){
 function drawWait(){
   const w=$('wr'),on=waitOn(),was=w.classList.contains('show');
   w.classList.toggle('show',on);document.querySelector('main').inert=on;
-  if(!on){armed='';return}
+  if(!on){armed='';viewU='';drawView();return}
   const lobby=curN()===0,over=gameOver(),shut=!!room.closed,sp=spect(),host=amHost(),mine=ended()&&!sp&&!lobby;
   const all=[hostRow(),...others().sort((a,b)=>(a.j||0)-(b.j||0))];
   const fin=all.filter(x=>x.fin).sort((a,b)=>(b.s|0)-(a.s|0)),out=all.filter(x=>!x.fin).sort((a,b)=>(b.s|0)-(a.s|0));
@@ -864,30 +951,56 @@ function drawWait(){
   // The list. Names come from other phones, so they only ever go in as text.
   const rows=(lobby?all:[...fin,...out]).map(x=>{
     const tags=[x.u===fb.uid?'you':'',x.host?'host':'',!lobby&&!x.fin?(shut?'not finished':'still playing'):'',x.left?'left':x.on===false?'away':''].filter(Boolean).join(' · ');
-    return {u:x.u,rk:lobby?'':x.fin?String(rank(x)):'–',nm:nameOf(x),tags,s:lobby?null:x.s|0,out:!lobby&&!x.fin,top:over&&rank(x)===1,rm:host&&!x.host&&!shut&&!x.fin?(armed===x.u?'Tap to remove':'Remove'):''};
+    return {u:x.u,rk:lobby?'':x.fin?String(rank(x)):'–',nm:nameOf(x),tags,s:lobby?null:x.s|0,v:!lobby&&!!readCard(x.c),out:!lobby&&!x.fin,top:over&&rank(x)===1,rm:host&&!x.host&&!shut&&!x.fin?(armed===x.u?'Tap to remove':'Remove'):''};
   }),key=JSON.stringify(rows);
   if(drawWait.key!==key){
     drawWait.key=key;
-    const foc=document.activeElement?.dataset?.rm,mk=(tag,c,txt)=>{const e=document.createElement(tag);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
+    const foc=document.activeElement?.dataset?.rm,fov=document.activeElement?.dataset?.v,mk=(tag,c,txt)=>{const e=document.createElement(tag);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e};
     $('wlist').replaceChildren(...rows.map(x=>{
-      const li=mk('li',(x.out?'out ':'')+(x.top?'top':'')),nm=mk('div','nm');
+      const li=mk('li',(x.out?'out ':'')+(x.top?'top':'')),nm=mk(x.v?'button':'div','nm');
+      if(x.v){nm.type='button';nm.dataset.v=x.u}
       if(x.rk)li.append(mk('span','rk',x.rk));
-      nm.append(mk('b','',x.nm));if(x.tags)nm.append(mk('small','',x.tags));li.append(nm);
+      nm.append(mk('b','',x.nm));if(x.tags)nm.append(mk('small','',x.tags));if(x.v)nm.append(mk('span','vh','View card'));li.append(nm);
       if(x.rm){const b=mk('button','rm'+(armed===x.u?' arm':''),x.rm);b.type='button';b.dataset.rm=x.u;b.setAttribute('aria-label',`${x.rm}: ${x.nm}`);li.append(b)}
       if(x.s!==null)li.append(mk('span','pt '+cls(x.s),fmt(x.s)));
       return li}));
     if(foc)[...$('wlist').querySelectorAll('[data-rm]')].find(b=>b.dataset.rm===foc)?.focus();
+    if(fov)focusName(fov);
   }
+  drawView(all);
   if(!was){$('mpd').classList.remove('show');$('pick').classList.remove('show');$('wrt').focus()}
 }
+const focusName=u=>[...$('wlist').querySelectorAll('[data-v]')].find(b=>b.dataset.v===u)?.focus();
+// Someone else's card, opened by tapping their name: grey and only to look at. It follows along as they finish turns.
+function drawView(all=[]){
+  const x=viewU&&all.find(y=>y.u===viewU),c=x&&readCard(x.c),v=$('vw'),was=v.classList.contains('show');
+  if(!c)viewU='';
+  v.classList.toggle('show',!!c);$('wr').inert=!!c;
+  if(!c){drawView.key='';return}
+  const key=JSON.stringify([x.u,x.c,x.nm,x.fin,x.on,x.left,!!room.closed]);
+  if(drawView.key!==key){
+    drawView.key=key;
+    // The same boxes as your own card, but plain shapes instead of buttons.
+    const still=h=>h.replace(/<button type="button"/g,'<span role="img"').replace(/<\/button>/g,'</span>').replace(/, change"/g,'"').replace('Choose discard number','Discard number not chosen');
+    const t=SUMS.reduce((a,s)=>a+pts(s,c.marks[s]),0);
+    $('vpad').innerHTML=still(padHTML(c.marks));$('vdis').innerHTML=still(disHTML(c.dis));
+    $('vnm').textContent=nameOf(x);
+    $('vtag').textContent=[x.u===fb.uid?'you':'',x.fin?'finished':room.closed?'not finished':'still playing',x.left?'left':x.on===false?'away':''].filter(Boolean).join(' · ');
+    $('vlbl').textContent=x.fin?'Final':'Total';$('vtot').textContent=fmt(t);$('vbox').className='tot '+cls(t);
+  }
+  if(!was){v.scrollTop=0;$('vback').focus()}
+}
+function unview(){const u=viewU;if(!u)return;viewU='';drawAct();focusName(u)}
+$('vback').addEventListener('click',unview);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')unview()});
 $('wmain').addEventListener('click',()=>{if(!room)return;if(curN()===0)hostRoll();else if(gameOver())$('new').click();else mpAct()});
 $('wcard').addEventListener('click',()=>{peek=false;cardView=true;drawAct()});
 $('wleave').addEventListener('click',()=>twice('leave',leave));
-$('wlist').addEventListener('click',e=>{const u=e.target.closest('[data-rm]')?.dataset.rm;if(u)twice(u,()=>fb.D.remove(rref('players/'+u)).catch(fail))});
+$('wlist').addEventListener('click',e=>{const w=e.target.closest('[data-v]')?.dataset.v;if(w){viewU=w;emoShut();drawAct();return}const u=e.target.closest('[data-rm]')?.dataset.rm;if(u)twice(u,()=>fb.D.remove(rref('players/'+u)).catch(fail))});
 
 // ---- Emoji: the number of one of these goes to everyone and floats up their screen ----
 // Phones send the position in this list, so only ever add to the end; null is a retired one. 'D66' is drawn: two 3D dice, sixes up.
-const EMO=['🎉','😂','😭','😱','🔥','🎲','👏','⏰','😏','😠','💀','D66',null,'🙏'];
+const EMO=['🎉',null,'😭','😱','🔥','🎲','👏','⏰','😏','😠','💀','D66',null,'🙏','👎','💔','😴'];
 const face=(n,m,c)=>`<g transform="matrix(${m.map(v=>v/30).slice(0,4)},${m[4]},${m[5]})"><rect width="30" height="30" rx="3" fill="${c}" stroke="${c}" stroke-width="2"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#1b181e"/>`).join('')}</g>`;
 // One die seen from above a corner: top, left and right faces on a dark rounded outline.
 const cube=(x,y,l,r)=>`<g transform="translate(${x} ${y})"><path d="M0 0 14 9V22L0 31-14 22V9Z" fill="#8f8794" stroke="#5d5563" stroke-width="3" stroke-linejoin="round"/>${face(l,[14,9,0,13,-14,9],'#ddd7e0')}${face(r,[14,-9,0,13,0,18],'#bdb5c2')}${face(6,[14,9,-14,9,0,0],'#ffffff')}</g>`;
